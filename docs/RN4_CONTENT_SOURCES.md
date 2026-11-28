@@ -1,5 +1,7 @@
 # RN4 content and source review
 
+November 28 document-page revision: The owner supplied the final English page copy, navigation label and optional readiness-checkbox wording. The document examples and employee choice were cross-checked against the official USCIS Form I-9 and instructions linked below; the replacement-card wording was cross-checked against SSA's replacement guide. The page asks for no document details. Its readiness checkbox is a temporary, self-reported feeling, never a verification or gate. The owner reports that human checks have been completed and that video playback and transcriptions were reviewed and working. Participant methods, counts, findings and separate caption-accessibility results were not supplied, so this record does not independently verify those outcomes. The updated local page and CTA passed TypeScript, lint, production build and 24 browser checks across desktop, emulated mobile and 320-pixel narrow viewports. After adding a checkbox reload assertion, the RN4 suite passed 9/9 across those viewports. The owner approved this page and requested a final navigation rename to Getting Ready for Work before commit and push.
+
 Reviewed November 28, 2026 for the RN4 working branch. This is an editorial source check, not a legal review or participant comprehension result. Recheck links and official instructions before release and after material changes.
 
 | Content | Source checked | Application limit |
@@ -13,17 +15,17 @@ Reviewed November 28, 2026 for the RN4 working branch. This is an editorial sour
 
 The ATS, application upload, tailoring and interview sections are general preparation advice. They make no score, hiring, legal or application-submission promise. The tailoring example is explicitly fictional and uses only the two stated tasks. The Virtual Caseworker candidate link remains unpublished until the separate project's destination, privacy and readiness are reviewed; no handoff is implied.
 
-## Video candidates for owner review
+## Video sources and review
 
-The owner requested three YouTube choices above the guide navigation. Public video titles, publishers and descriptions were checked November 28; full playback, captions and claims still need editorial and accessibility review before RN4 publication. Videos remain optional; no YouTube request or thumbnail loads before Watch is chosen, and the written guides work without them. All three are English-language videos; Spanish interface labels do not imply Spanish audio or captions.
+The owner requested three YouTube choices above the guide navigation. Public video titles, publishers and descriptions were checked November 28. The owner reports that playback and transcriptions were reviewed and working; separate caption-accessibility and full claim-review evidence was not supplied. Videos remain optional; no YouTube request or thumbnail loads before Watch is chosen, and the written guides work without them. All three are English-language videos; Spanish interface labels do not imply Spanish audio or captions.
 
 | Topic | Candidate | Review note |
 | --- | --- | --- |
-| ATS basics | [iSmartRecruit: How Applicant Tracking Systems Work](https://www.youtube.com/watch?v=qy-jM7HFXdU) | Owner-supplied 59-second vendor example. Auto-generated English transcript was reviewed. Its AI ranking description is specific to the example, not a universal ATS rule; the card says employer systems vary. Verify playback/captions with the owner. |
+| ATS basics | [iSmartRecruit: How Applicant Tracking Systems Work](https://www.youtube.com/watch?v=qy-jM7HFXdU) | Owner-supplied 59-second vendor example. Auto-generated English transcript was reviewed. Its AI ranking description is specific to the example, not a universal ATS rule; the card says employer systems vary. Owner reports playback and transcription work. |
 | ATS and résumé | [Indeed Career Tips: A Guide to Applicant Tracking Systems](https://www.youtube.com/watch?v=DksA_vF84JA) | External platform perspective. Do not adopt any pass or score guarantee. |
-| Applying online | [Indeed: Indeed 101—Getting Started on Indeed](https://www.youtube.com/watch?v=hVYBT4UitFY) | Platform-specific and dated walkthrough; the page says other employer processes differ. Check current interface and captions. |
+| Applying online | [Indeed: Indeed 101—Getting Started on Indeed](https://www.youtube.com/watch?v=hVYBT4UitFY) | Platform-specific and dated walkthrough; the page says other employer processes differ. Owner reports playback and transcription work. |
 
-RN4 evidence still needed: owner copy review, plain-language comprehension with intended users, real screen-reader task, physical-device file-location walkthrough, and periodic external-link recheck. Automated browser and axe results should be recorded with the branch review; they do not replace those human checks.
+The owner reports human checks complete. Participant methods, counts, findings, screen-reader tasks and physical-device file-location results have not been supplied for independent documentation. Periodic external-link rechecks remain an ongoing content-maintenance task. Automated browser and axe results do not replace human checks.
 
 Working-branch verification, November 28: `npm run typecheck`, `npm run lint` and `npm run build` passed. Playwright RN4, navigation and bilingual suites passed 18/18 across desktop, emulated mobile and 320-pixel narrow viewports after correcting a test that initially looked for a link inside a collapsed details element. Automated axe checks in RN4 tests found no tagged violations. Desktop hiring and mobile document screenshots were inspected; neither overflowed horizontally. This is local automated/visual evidence, not real-device, real screen-reader or intended-user evidence. No paid AI call or production change was made.
 

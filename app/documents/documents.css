@@ -1,0 +1,15 @@
+.document-paths{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:1rem;align-items:stretch;margin:1.5rem 0 2rem}
+.document-option{min-width:0;padding:1.4rem;border:1px solid #729078;border-top:4px solid var(--lime);border-radius:12px;background:#123c2d}
+.document-option-number{color:var(--lime);font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+.document-option h3{margin:.4rem 0;font-size:1.35rem}
+.document-option h4{font-size:1rem;margin:1.3rem 0 .4rem}
+.document-option ul{padding-left:1.3rem}
+.document-option li{margin:.55rem 0}
+.document-or{align-self:center;color:var(--lime);font-weight:800}
+.document-ready{border:1px solid #729078;border-left:4px solid var(--lime);border-radius:12px;background:#123c2d;padding:1.25rem;margin-top:2rem}
+.document-ready-label{display:flex;align-items:center;gap:1rem;min-height:64px;cursor:pointer}
+.document-ready-label input{width:1.5rem;height:1.5rem;accent-color:var(--lime);flex:none}
+.document-ready-label span span{display:block;margin-top:.3rem}
+.document-ready-message{color:var(--lime);font-weight:700;margin:1rem 0 0}
+.document-ready input:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+@media(max-width:700px){.document-paths{grid-template-columns:1fr}.document-or{justify-self:center}.document-ready-label{min-height:72px}}

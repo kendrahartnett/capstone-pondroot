@@ -1,0 +1,13 @@
+.rn4-document-cta {
+  max-width: 44rem;
+  margin-top: 2rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #729078;
+  border-left: 4px solid var(--lime);
+  border-radius: 12px;
+  background: #123c2d;
+}
+
+.rn4-document-cta h3 { margin-top: 0; }
+.rn4-document-cta p { margin-bottom: 1.25rem; }
+.rn4-document-cta .button { width: fit-content; max-width: 100%; }
