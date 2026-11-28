@@ -1,7 +1,7 @@
 # Pondroot phases and checkpoints
 November 23, 2026 — Network-first implementation sequence
 
-November 28 RN4 working branch: `codex/rn4-employment-preparation` starts from merged `origin/main`. The owner formally paused RN3; public AI remains disabled and its release gates remain open. RN4 replaces the document and hiring previews with bilingual written guidance, a memory-only deterministic A or B+C explorer, interview practice, and reviewed official support links. Editorial and automated checks are recorded in RN4_CONTENT_SOURCES.md; owner review and real-user comprehension testing remain open. An older acceptance table assigns account/save checks RN-A08–09 to RN4, but the current RN4 checkpoint below covers employment preparation. Account architecture remains planned and no account implementation is included in this branch.
+November 28 RN4 update: The owner approved the updated document page, optional readiness checkbox and Getting Ready for Work navigation label, and requested commit and push on `codex/rn4-document-cta`. The owner reports human checks complete and video playback/transcriptions working; detailed participant and caption-accessibility evidence was not supplied. Current automated and editorial evidence is in RN4_CONTENT_SOURCES.md. RN3 remains paused and public AI disabled. An older acceptance table assigns account/save checks RN-A08–09 to RN4, but the current RN4 checkpoint covers employment preparation. Account architecture remains planned; no account implementation is included here.
 
 The product releases are MVP, Phase 2 improvement and Phase 3 network growth. The implementation checkpoints below divide MVP into reviewable work. They do not claim implementation or authorize starting a phase.
 
