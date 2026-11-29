@@ -26,15 +26,15 @@ The interface is designed for mobile use, limited digital confidence, lower read
 
 ## Current build status
 
-Pondroot is being delivered in bounded, reviewable checkpoints. RN1 and RN2 are complete. RN3 is in progress.
+Pondroot is being delivered in bounded, reviewable checkpoints. RN1, RN2 and RN4 are merged. RN3 public AI remains paused; RN5 is in local development review.
 
 | Checkpoint | Status | Outcome |
 | --- | --- | --- |
 | RN1 — Design alignment | Complete | Rooted Network home, responsive navigation, Stillwater visual system, English/Spanish interface |
 | RN2 — Résumé files | Complete | Manual résumé journey, live preview, editable local drafts, browser PDF, print, download consent, and short-lived impact follow-up storage |
 | RN3 — DiscoverSkills | Local review | Typed and optional Deepgram voice input, confirmed examples, source-linked professional AI wording and individual acceptance; public AI waits for the model-output release gate |
-| RN4 — Employment preparation | In review | Bilingual ATS, application, document and written interview guidance with reviewed official links; owner and intended-user review pending |
-| RN5 — Partnership foundation | Planned | Private verified employer/opportunity records, protected administration and secure partner inquiries |
+| RN4 — Employment preparation | Complete | Bilingual ATS, application, document and written interview guidance with reviewed official links |
+| RN5 — Partnership foundation | Local development | Private employer/opportunity records, protected Clerk Development admin portal, separate inquiry queues, verification and retention workflows; production access remains off |
 | RN6 — Opportunity discovery | Planned | Real verified opportunities when available, honest empty state otherwise |
 | RN7 — Connection design | Planned | Optional profile and consent architecture; activation waits for real partnerships |
 
@@ -54,17 +54,18 @@ See [docs/PHASES.md](docs/PHASES.md) for checkpoint scope and evidence requireme
 - PDF download after email validation, with a separate optional impact follow-up choice.
 - English and Spanish navigation, forms, review states, file controls, errors, and PDF headings.
 - Shared-device clearing and stale-output protection.
-- Independent entry points for Documents and Transparent Hiring Information, currently presented as future-tool previews.
+- Independent Getting Ready for Work and What You Need to Get Hired guidance, including ATS explanations, document information and written interview practice.
+- RN5 local development: a public Partner With Pondroot page and a private administrator workspace backed by an isolated development database. Public inquiry intake and production administrator access remain disabled.
 
 ## What is intentionally not implemented yet
 
 - Public AI activation. Live AI writing is available in the local review process; production activation requires the release review.
 - Conversational follow-up coaching. Deepgram voice transcription is available in the local review build; public activation awaits the RN3 release review.
-- User accounts, authentication, cloud résumé storage, or a persistent dashboard.
+- Candidate accounts, cloud résumé storage, or a persistent candidate dashboard.
 - Candidate profiles, employer matching, or partner introductions.
 - Live employer inventory or automatic job applications.
-- Full document guidance, ATS curriculum, or written interview-practice content.
-- Production deployment, paid AI calls, analytics, or real-world outreach.
+- RN5 production admin access, public inquiry intake and public employer listings.
+- RN5 production deployment or real-world partner outreach.
 
 These capabilities remain in the approved direction, but they must pass their assigned privacy, safety, accessibility, operational, and evidence gates before release.
 

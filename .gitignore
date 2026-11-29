@@ -21,7 +21,11 @@ pondroot-draft*.json
 
 # Dependencies, generated application/test output and local hosting settings.
 node_modules/
+.npm-cache/
 .next/
+.next-rn5/
+.next-rn5-dev/
+.next-rn5-intake/
 out/
 dist/
 coverage/
