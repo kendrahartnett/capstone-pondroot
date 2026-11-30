@@ -26,7 +26,7 @@ The interface is designed for mobile use, limited digital confidence, lower read
 
 ## Current build status
 
-Pondroot is being delivered in bounded, reviewable checkpoints. RN1, RN2 and RN4 are merged. RN3 public AI remains paused; RN5 is in local development review.
+Pondroot is being delivered in bounded, reviewable checkpoints. RN1, RN2, RN4 and the RN5 foundation are merged. RN3 public AI remains paused; RN5 production activation remains gated.
 
 | Checkpoint | Status | Outcome |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ Pondroot is being delivered in bounded, reviewable checkpoints. RN1, RN2 and RN4
 | RN2 — Résumé files | Complete | Manual résumé journey, live preview, editable local drafts, browser PDF, print, download consent, and short-lived impact follow-up storage |
 | RN3 — DiscoverSkills | Local review | Typed and optional Deepgram voice input, confirmed examples, source-linked professional AI wording and individual acceptance; public AI waits for the model-output release gate |
 | RN4 — Employment preparation | Complete | Bilingual ATS, application, document and written interview guidance with reviewed official links |
-| RN5 — Partnership foundation | Local development | Private employer/opportunity records, protected Clerk Development admin portal, separate inquiry queues, verification and retention workflows; production access remains off |
+| RN5 — Partnership foundation | Demo preparation | Private employer/opportunity records, protected Clerk Development admin portal, separate inquiry queues, verification and retention workflows; production access remains off |
 | RN6 — Opportunity discovery | Planned | Real verified opportunities when available, honest empty state otherwise |
 | RN7 — Connection design | Planned | Optional profile and consent architecture; activation waits for real partnerships |
 
@@ -141,7 +141,7 @@ npx playwright install chromium
 npm run dev
 ```
 
-Open [http://127.0.0.1:3000](http://127.0.0.1:3000).
+Open [http://localhost:3000](http://localhost:3000).
 
 Manual résumé, local draft, PDF, and print features need no service credentials. Optional impact follow-up storage requires private Neon configuration; use [.env.example](.env.example) as the variable reference and never commit a real `.env` file.
 

@@ -26,6 +26,8 @@ node_modules/
 .next-rn5/
 .next-rn5-dev/
 .next-rn5-intake/
+.next-rn5-demo/
+.next-rn5-preview/
 out/
 dist/
 coverage/

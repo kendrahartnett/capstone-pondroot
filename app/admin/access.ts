@@ -1,6 +1,7 @@
 import 'server-only';
 import { auth } from '@clerk/nextjs/server';
 import { Pool } from 'pg';
+import { adminAuthConfigured } from '../../lib/rn5-release';
 
 export type AdminAccess = 'configuration' | 'sign-in' | 'mfa' | 'not-authorized' | 'ready';
 
@@ -11,8 +12,7 @@ function hasSecondFactor(claims: unknown) {
 }
 
 export async function adminAccess(): Promise<AdminAccess> {
-  if (process.env.NODE_ENV === 'production') return 'configuration';
-  if (!process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY?.startsWith('pk_test_') || !process.env.CLERK_SECRET_KEY?.startsWith('sk_test_')) return 'configuration';
+  if (!adminAuthConfigured(process.env)) return 'configuration';
   const session = await auth();
   if (!session.isAuthenticated || session.sessionStatus !== 'active' || !session.userId) return 'sign-in';
   if (!hasSecondFactor(session.sessionClaims)) return 'mfa';
