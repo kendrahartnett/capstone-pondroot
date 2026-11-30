@@ -8,4 +8,4 @@ export function LanguageProvider({children}:{children:React.ReactNode}) {
 }
 export const useLanguage=()=>useContext(LanguageContext);
 export const useText=()=>{const {es}=useLanguage();return (english:string,spanish:string)=>es?spanish:english;};
-export function LanguageSwitch(){const {es,setEs}=useLanguage();return <div className="language-switch" role="group" aria-label="Language / Idioma"><button type="button" lang="en" aria-pressed={!es} onClick={()=>setEs(false)}>English</button><button type="button" lang="es" aria-pressed={es} onClick={()=>setEs(true)}>Español</button></div>;}
+export function LanguageSwitch(){const {es,setEs}=useLanguage();return <div className="language-switch"><button type="button" lang={es?'es':'en'} aria-label={es?'English':'Español'} aria-describedby="language-tip" onClick={()=>setEs(!es)}><span aria-hidden="true">{es?'Español':'English'}</span><span className="language-chevron" aria-hidden="true">⇄</span></button><span className="language-tooltip" role="tooltip" id="language-tip">{es?'Switch to English':'Cambiar a Español'}</span></div>;}
