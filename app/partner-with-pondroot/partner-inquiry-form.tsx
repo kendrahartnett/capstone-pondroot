@@ -1,6 +1,7 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { useText } from '../language';
+import { AnimatedButton } from '../animated-cta';
 
 type Fields = { organizationName:string; contactName:string; workEmail:string; website:string; contactRole:string; partnershipInterest:string; message:string };
 const initial:Fields={organizationName:'',contactName:'',workEmail:'',website:'',contactRole:'',partnershipInterest:'',message:''};
@@ -22,7 +23,7 @@ export function PartnerInquiryForm({enabled}:{enabled:boolean}) {
       <label>{t('Message','Mensaje')}<textarea name="message" value={fields.message} onChange={e=>update('message',e.target.value)} required minLength={10} maxLength={1500} rows={5} /></label>
       {state==='error'&&<p className="partner-error" role="alert">{t('We could not send your inquiry. Your words are still here. Please try again later.','No pudimos enviar tu consulta. Tus palabras siguen aquí. Inténtalo de nuevo más tarde.')}</p>}
       {!enabled&&<p className="partner-notice" role="status">{t('Inquiries are not open yet. This form will be available when private review is ready.','Las consultas aún no están abiertas. Este formulario estará disponible cuando la revisión privada esté lista.')}</p>}
-      <button type="submit" disabled={!enabled||state==='sending'}>{state==='sending'?t('Sending…','Enviando…'):t('Send inquiry','Enviar consulta')}</button>
+      <AnimatedButton type="submit" disabled={!enabled||state==='sending'}>{state==='sending'?t('Sending…','Enviando…'):t('Send inquiry','Enviar consulta')}</AnimatedButton>
     </form>}
   </section>;
 }

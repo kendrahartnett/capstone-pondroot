@@ -1,0 +1,4 @@
+'use client';
+import {AnimatedLink} from '../animated-cta';
+import {useText} from '../language';
+export default function AccountPage(){const t=useText();return <main id="main" tabIndex={-1} className="tool-page"><div className="tool-panel"><p className="eyebrow">{t('Your Pondroot account','Tu cuenta de Pondroot')}</p><h1>{t('Accounts are coming.','Las cuentas estarán disponibles pronto.')}</h1><p>{t('Sign in and sign up are not open for job seekers yet. You can use Pondroot and build a résumé without an account.','Todavía no puedes iniciar sesión ni registrarte como usuario. Puedes usar Pondroot y crear un currículum sin una cuenta.')}</p><p>{t('Your work stays in this tab unless you save an editable draft.','Tu trabajo permanece en esta pestaña a menos que guardes un borrador editable.')}</p><AnimatedLink href="/resume/start">{t('Continue as a guest','Continuar sin cuenta')}</AnimatedLink></div></main>}
