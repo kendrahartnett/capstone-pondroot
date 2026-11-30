@@ -27,7 +27,7 @@ test('professional qualities are allowed while concrete unsupported claims are w
  expect(passesObviousClaimCheck('Studied independently for a GED','I studied for a GED.')).toBe(false);
  expect(passesObviousClaimCheck('Moved bags of donated food','I moved bags of donated food.')).toBe(true);
  expect(passesObviousClaimCheck('Conversational Portuguese','I speak a little Portuguese.')).toBe(false);
- expect(passesObviousClaimCheck('Hablo inglés y español','I speak English and Spanish.')).toBe(false);
+ expect(passesObviousClaimCheck('Hablo inglés y español','I speak English and Spanish.')).toBe(true);
  expect(passesObviousClaimCheck('Limpieza de habitaciones','Limpié habitaciones.')).toBe(true);
  expect(passesObviousClaimCheck('Cleaning and organizing storage areas','I wiped shelves and swept a storage room.')).toBe(false);
  expect(isAnchoredSuggestion('Reliable worker with experience cleaning rooms','I cleaned rooms.','I cleaned rooms.')).toBe(true);

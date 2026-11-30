@@ -1,5 +1,4 @@
 'use client';
-import {AnimatedLink} from '../animated-cta';
 
 import {useState} from 'react';
 import {useLanguage} from '../language';
@@ -81,8 +80,6 @@ export function DiscoverSkills() {
     </section>}
 
     <Suggestions/>
-    <div className="start-actions">
-      <AnimatedLink href="/resume/edit">{t('Continue to my résumé', 'Continuar a mi currículum')}</AnimatedLink>
-    </div>
+
   </main>;
 }

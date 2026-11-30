@@ -1,3 +1,7 @@
+# November 30 whole-résumé redesign checkpoint
+
+The owner approved replacing mandatory per-suggestion acceptance with one review of the complete résumé. Current implementation evidence and the no-paid-call preview are in [RN3_WHOLE_RESUME_REVIEW.md](RN3_WHOLE_RESUME_REVIEW.md). The schema-v2 prompt and flow have not received live model evaluation. Public AI remains disabled. Earlier results below are historical evidence, not passes for this redesign; their individual-review UI references are superseded.
+
 # RN3 review
 
 ## Original gate production and evaluation attempt — November 28, 2026
