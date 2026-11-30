@@ -32,7 +32,7 @@ Pondroot is being delivered in bounded, reviewable checkpoints. RN1, RN2, RN4 an
 | --- | --- | --- |
 | RN1 — Design alignment | Complete | Rooted Network home, responsive navigation, Stillwater visual system, English/Spanish interface |
 | RN2 — Résumé files | Complete | Manual résumé journey, live preview, editable local drafts, browser PDF, print, download consent, and short-lived impact follow-up storage |
-| RN3 — DiscoverSkills | Local review | Typed and optional Deepgram voice input, confirmed examples, source-linked professional AI wording and individual acceptance; public AI waits for the model-output release gate |
+| RN3 — DiscoverSkills | Local review | Typed and optional Deepgram voice input, confirmed examples, source-linked complete résumé drafts and one overall review; public AI waits for the model-output release gate |
 | RN4 — Employment preparation | Complete | Bilingual ATS, application, document and written interview guidance with reviewed official links |
 | RN5 — Partnership foundation | Demo preparation | Private employer/opportunity records, protected Clerk Development admin portal, separate inquiry queues, verification and retention workflows; production access remains off |
 | RN6 — Opportunity discovery | Planned | Real verified opportunities when available, honest empty state otherwise |
@@ -74,8 +74,8 @@ These capabilities remain in the approved direction, but they must pass their as
 Pondroot treats user control as a product requirement:
 
 - **Truth before polish:** AI must never invent or inflate a claim.
-- **Evidence-linked suggestions:** AI suggestions point back to confirmed examples. Professional reframing and suggested qualities require individual confirmation; concrete work history and qualifications cannot be invented.
-- **Individual control:** users accept, edit, or reject suggestions one at a time; nothing is silently approved.
+- **Evidence-linked suggestions:** AI suggestions point back to confirmed examples. Professional reframing and suggested qualities require whole-résumé confirmation; concrete work history and qualifications cannot be invented.
+- **Individual control:** users review a complete draft, edit it, or request different wording; nothing is silently approved.
 - **Manual completion:** résumé creation must remain usable when AI, speech, storage, or network services fail.
 - **No required incarceration disclosure:** justice history is not needed to build a résumé or determine eligibility.
 - **Minimal data:** ordinary guest résumé content stays in browser memory unless the user deliberately saves a local draft.
@@ -123,7 +123,7 @@ Current technology:
 - Neon serverless storage only for separately consented impact follow-up records.
 - Playwright and axe-core for journey, responsive, keyboard, accessibility, file, PDF, and consent checks.
 
-The server-only Claude Sonnet route is disabled by default. It validates exact selected-data consent, reserves an atomic daily budget in separate Neon operations storage, checks input tokens, caps output tokens, and returns source-linked draft parts for explicit user confirmation. Live synthetic evaluation and local app checks are recorded in [RN3 review](docs/RN3_REVIEW.md). See [AI operations](docs/AI_OPERATIONS.md) for setup, numeric limits, and activation checks. Future account and Rooted Network data will use separate authorization and consent domains; guest work must never be uploaded automatically.
+The server-only Claude Sonnet route is disabled by default. It validates exact selected-data consent, reserves an atomic daily budget in separate Neon operations storage, checks input tokens, caps output tokens, and returns source-linked complete drafts for explicit whole-résumé confirmation. Live synthetic evaluation and local app checks are recorded in [RN3 review](docs/RN3_REVIEW.md). See [AI operations](docs/AI_OPERATIONS.md) for setup, numeric limits, and activation checks. Future account and Rooted Network data will use separate authorization and consent domains; guest work must never be uploaded automatically.
 
 ## Local development
 

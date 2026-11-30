@@ -32,10 +32,7 @@ export function passesObviousClaimCheck(text:string,evidence:string){
   [/\borganizing\b/i,/\borganiz(?:e|ed|ing|ation)\b/i],
  ];
  if(extensions.some(([claim,sourceTerm])=>claim.test(text)&&!sourceTerm.test(evidence)))return false;
- // A suggestion in the other language is confusing in a one-language draft.
- const spanishWords=/\b(?:experiencia|trabajador(?:a)?|persona|hablo|bilingüe|conocimientos|limpié|cuidado|recibiendo|atención|confiable|jardinería|diarias|básicos)\b/i;
- const englishSource=/\b(?:i|my|helped|worked|cleaned|speak|organized|attended|packed|cared|washed|folded|greeted)\b/i;
- if(englishSource.test(evidence)&&!spanishWords.test(evidence)&&spanishWords.test(text))return false;
+ // Language follows explicit request language; translation is not itself fabrication.
  return (text.match(/\d+(?:[.,]\d+)?%?/g)??[]).every(number=>source.includes(number));
 }
 

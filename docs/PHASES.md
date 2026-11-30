@@ -1,4 +1,6 @@
 # Pondroot phases and checkpoints
+
+November 30 RN3 redesign: approved complete résumé generation and one whole-version review on `codex/rn3-whole-resume-review`. Implementation is ready for owner review: 69 focused regression checks passed, followed by 39 affected checks after the final UI adjustment; TypeScript, lint and production build passed. No commit or push. RN1/RN2/RN4–RN6 remain preserved. Public AI stays disabled; no paid evaluation or production changes. See RN3_WHOLE_RESUME_REVIEW.md.
 November 23, 2026 — Network-first implementation sequence
 
 November 30 RN6 demo follow-up: The owner reviewed and approved keeping a fictional, explicitly labeled Room Attendant fixture for Vercel Preview and opt-in local development, then requested commit and push on `codex/rn6-demo-opportunity`. It is not a real employer or opening, has no application route, and is not inserted into Neon. Local production-mode verification found that `?demo=1` still shows the empty state and the demo detail returns 404. TypeScript, lint, production build and 18 focused desktop/mobile/narrow browser checks passed; after the date-based expiry adjustment the 9 demo checks passed again. See `RN6_DEMO.md`. Real publication migration, restricted public role and activation gate remain separate RN6 work.
