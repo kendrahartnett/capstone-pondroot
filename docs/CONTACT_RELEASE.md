@@ -9,7 +9,7 @@ Pondroot is a trusted bridge between overlooked talent and real employment oppor
 1. The public route validates a bounded same-origin JSON request.
 2. The restricted intake role calls `submit_general_contact_with_notification`, which stores the private inquiry and outbox row in one database transaction.
 3. The request attempts immediate delivery through the restricted notification role. A failure leaves the outbox row pending while the visitor receives a neutral stored-message receipt.
-4. Vercel invokes the protected retry route every five minutes. Vercel sends `CRON_SECRET` in the Authorization header; the route claims one row with a lease and uses a reference-based Resend idempotency key.
+4. Vercel Hobby invokes the protected retry route once daily at 14:17 UTC. Vercel sends `CRON_SECRET` in the Authorization header; the route claims one row with a lease and uses a reference-based Resend idempotency key. Immediate delivery remains the normal path. A failed delivery can wait up to 24 hours for the free fallback retry.
 5. A separate Neon scheduled Function runs `pondroot_network.cleanup()` hourly so intake fails closed when retention cleanup is unhealthy, including after database suspension.
 
 ## Production configuration
@@ -25,6 +25,8 @@ Set these as protected Production values without copying them into Git or chat:
 Apply `db/network-contact-notifications.sql` as the identified production database owner after the base RN5 schema. Deploy the bundled `functions/network-cleanup.ts` as a branch-local Neon Function and attach an enabled hourly UTC trigger. Observe a successful invocation and confirm `cleanup_health.last_success` advances before enabling intake.
 
 Vercel Cron uses GET requests and sends `CRON_SECRET` as a Bearer token. The retry route accepts GET and POST, rejects missing or incorrect authorization, and returns no inquiry content. See [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) and [Managing Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
+
+The committed schedule is deliberately daily so it deploys on Vercel Hobby. Do not increase its frequency without confirming the hosting plan supports that schedule. If the operations requirement changes to faster guaranteed retries, use a reviewed external scheduler or an appropriate paid hosting plan rather than silently relying on an unsupported cron expression.
 
 ## Release checks
 
