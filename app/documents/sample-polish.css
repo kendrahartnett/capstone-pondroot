@@ -1,0 +1,4 @@
+.document-sample__mark{top:38%;padding:.2rem;background:#a16c4970;color:#172d27;font-size:.85rem;font-weight:700;letter-spacing:.16em}
+.document-sample--passport .document-sample__mark{background:#d9c89455;color:#fff5cf}
+.document-sample strong{position:relative;z-index:1;align-self:stretch;padding:.3rem .45rem;border-radius:5px;background:#f6f4e9ed;color:#10251e;font-size:1rem;font-weight:800;line-height:1.3}
+.document-sample--passport strong{background:#1c2738ee;color:#fff2ce}
