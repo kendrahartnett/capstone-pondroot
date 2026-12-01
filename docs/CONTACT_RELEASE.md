@@ -1,0 +1,39 @@
+# Contact intake release
+
+December 1, 2026. This package makes the general Contact Us flow ready for a reviewed production deployment. It does not deploy or activate production.
+
+Pondroot is a trusted bridge between overlooked talent and real employment opportunities. Contact and support tools help a person prepare and reach the Pondroot team; they do not promise an employer, introduction, opening, or employment outcome. No visitor message or reply address is sent to Resend. The notification contains only the category, opaque inquiry reference, receipt time, reply-requested flag and protected Admin Portal link.
+
+## Architecture
+
+1. The public route validates a bounded same-origin JSON request.
+2. The restricted intake role calls `submit_general_contact_with_notification`, which stores the private inquiry and outbox row in one database transaction.
+3. The request attempts immediate delivery through the restricted notification role. A failure leaves the outbox row pending while the visitor receives a neutral stored-message receipt.
+4. Vercel invokes the protected retry route every five minutes. Vercel sends `CRON_SECRET` in the Authorization header; the route claims one row with a lease and uses a reference-based Resend idempotency key.
+5. A separate Neon scheduled Function runs `pondroot_network.cleanup()` hourly so intake fails closed when retention cleanup is unhealthy, including after database suspension.
+
+## Production configuration
+
+Set these as protected Production values without copying them into Git or chat:
+
+- `NETWORK_INTAKE_DATABASE_URL`: login role inheriting only `pondroot_network_intake`.
+- `NETWORK_NOTIFICATION_DATABASE_URL`: separate login role inheriting only `pondroot_network_notification`.
+- `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL`.
+- `CRON_SECRET`: a random production secret used by Vercel Cron.
+- `PONDROOT_CONTACT_INQUIRY_ENABLED=true` and `PONDROOT_INTAKE_PRODUCTION_ENABLED=true` only after every check below passes.
+
+Apply `db/network-contact-notifications.sql` as the identified production database owner after the base RN5 schema. Deploy the bundled `functions/network-cleanup.ts` as a branch-local Neon Function and attach an enabled hourly UTC trigger. Observe a successful invocation and confirm `cleanup_health.last_success` advances before enabling intake.
+
+Vercel Cron uses GET requests and sends `CRON_SECRET` as a Bearer token. The retry route accepts GET and POST, rejects missing or incorrect authorization, and returns no inquiry content. See [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) and [Managing Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
+
+## Release checks
+
+- Confirm the production intake role can execute only the wrapper and cannot call the original non-outbox function or read inquiry tables.
+- Confirm the production notification role can execute only claim/finish functions and cannot read inquiry messages or reply addresses.
+- Submit a synthetic production diagnostic before real use. Verify one private inquiry, one `sent` outbox row and one metadata-only email.
+- Force a Resend failure and confirm the row returns to `pending`, retry timing advances and the visitor message is stored once.
+- Confirm cleanup runs after compute suspension, expired records are removed, backup/recovery limits remain within policy and failed cleanup closes intake.
+- Verify mobile, keyboard, screen-reader status and bilingual wording. Keep attachments unavailable and errors free of submitted content.
+- Verify the protected Admin Portal can read and act on the message before accepting real inquiries. Candidate accounts never grant administrator access.
+
+Production activation and deployment remain owner-controlled. If the Admin Portal still lacks production MFA and recovery readiness, leave contact intake off even when the contact code and Resend configuration pass.

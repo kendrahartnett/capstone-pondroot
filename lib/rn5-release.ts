@@ -19,3 +19,9 @@ export function inquiryIntakeConfigured(env: Environment, category: 'PARTNER' | 
   return env[`PONDROOT_${category}_INQUIRY_ENABLED`] === 'true'
     && Boolean(env.NETWORK_INTAKE_DATABASE_URL);
 }
+
+export function contactNotificationConfigured(env: Environment): boolean {
+  const production=env.NODE_ENV==='production';
+  const notificationUrl=env.NETWORK_NOTIFICATION_DATABASE_URL||(!production?env.NETWORK_DATABASE_URL:undefined);
+  return Boolean(env.RESEND_API_KEY&&env.CONTACT_FROM_EMAIL&&env.CONTACT_TO_EMAIL&&notificationUrl&&(!production||env.CRON_SECRET));
+}
