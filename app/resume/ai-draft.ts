@@ -12,6 +12,10 @@ export const aiDraftSchema=z.strictObject({
  training:z.array(wording).max(8),
  unresolvedIssues:z.array(z.string().trim().min(1).max(300)).max(1),
 });
+const unsupportedStructuredOutputKeywords=new Set(['minimum','maximum','multipleOf','minLength','maxLength','maxItems']);
+// Anthropic rejects these raw JSON-schema validation keywords. The complete
+// Zod schema above still validates every model response on Pondroot's server.
+export const aiDraftProviderSchema=JSON.parse(JSON.stringify(z.toJSONSchema(aiDraftSchema,{target:'draft-7'}),(key,value)=>unsupportedStructuredOutputKeywords.has(key)?undefined:value));
 export type AiDraft=z.infer<typeof aiDraftSchema>;
 export function draftWordings(result:AiDraft){return [...(result.summary?[result.summary]:[]),...result.skills,...result.experiences.flatMap(e=>e.bullets),...result.education,...result.training];}
 export function validateDraftSources(result:AiDraft,facts:{factId:string}[]){
@@ -19,6 +23,10 @@ export function validateDraftSources(result:AiDraft,facts:{factId:string}[]){
  return draftWordings(result).length>0&&draftWordings(result).every(w=>new Set(w.sourceFactIds).size===w.sourceFactIds.length&&w.sourceFactIds.every(id=>ids.has(id)));
 }
 export function composeDraft(base:Draft,result:AiDraft):Draft{
+ const covered=new Set(result.experiences.flatMap(e=>e.bullets.flatMap(w=>w.sourceFactIds)));
+ const additionalSections=base.additionalSections.map(section=>section.id==='discovery-answers'
+  ? {...section,entries:section.entries.map(item=>item.origin==='user'&&item.sourceRefs.some(ref=>covered.has(ref.factId)&&base.sourceFacts.some(f=>f.id===ref.factId&&f.text===item.text))?{...item,included:false}:item)}
+  : section);
  const make=(w:z.infer<typeof wording>):ReviewedText=>({id:crypto.randomUUID(),text:w.text,included:true,origin:'ai',sourceRefs:w.sourceFactIds.map(id=>({factId:id,factRevision:base.sourceFacts.find(f=>f.id===id)!.revision})),review:{state:'needs_review',reviewedContentRevision:null}});
  const additions={
   skills:result.skills.map(make),
@@ -26,7 +34,7 @@ export function composeDraft(base:Draft,result:AiDraft):Draft{
   education:result.education.map(w=>({id:crypto.randomUUID(),included:true,sourceFactIds:w.sourceFactIds,details:[make(w)]})),
   training:result.training.map(w=>({id:crypto.randomUUID(),included:true,kind:'training' as const,sourceFactIds:w.sourceFactIds,details:[make(w)]})),
  };
- const next={...base,introduction:base.introduction?.text.trim()?base.introduction:result.summary?make(result.summary):base.introduction,skills:[...base.skills,...additions.skills],experiences:[...base.experiences,...additions.experiences],education:[...base.education,...additions.education],training:[...base.training,...additions.training]};
+ const next={...base,additionalSections,introduction:base.introduction?.text.trim()?base.introduction:result.summary?make(result.summary):base.introduction,skills:[...base.skills,...additions.skills],experiences:[...base.experiences,...additions.experiences],education:[...base.education,...additions.education],training:[...base.training,...additions.training]};
  if(next.skills.length>30||next.experiences.length>20||next.education.length>20||next.training.length>20||allWording(next).length>200)throw new Error('Draft limit');
  return next;
 }

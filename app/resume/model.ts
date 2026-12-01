@@ -8,7 +8,7 @@ export type Draft = {contentRevision:number;contact:{displayName?:string;email?:
 export const emptyDraft = ():Draft => ({contentRevision:0,contact:{},skills:[],experiences:[],education:[],training:[],additionalSections:[],sourceFacts:[],sectionOrder:['contact','introduction','skills','experience','education','training','additional']});
 export const authored = (text:string,existing?:ReviewedText):ReviewedText => existing&&existing.origin!=='user'
  ? {...existing,text,origin:'ai_edited',review:{state:'needs_review',reviewedContentRevision:null}}
- : {id:existing?.id??crypto.randomUUID(),text,included:existing?.included??true,origin:'user',sourceRefs:[],review:{state:'authored',reviewedContentRevision:null}};
+ : {id:existing?.id??crypto.randomUUID(),text,included:existing?.included??true,origin:'user',sourceRefs:existing?.sourceRefs??[],review:{state:'authored',reviewedContentRevision:null}};
 export const supported = (item:ReviewedText,draft:Draft) => item.origin==='user' || (item.review.state==='accepted' && item.sourceRefs.length>0 && item.sourceRefs.every(ref=>draft.sourceFacts.some(fact=>fact.id===ref.factId&&fact.revision===ref.factRevision)));
 export const acceptWording = (item:ReviewedText,draft:Draft):ReviewedText => ({...item,review:{state:'accepted',reviewedContentRevision:draft.contentRevision+1}});
 export function removeBasedOnFact(draft:Draft,factId:string):Draft{

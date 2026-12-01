@@ -2,13 +2,13 @@ import 'server-only';
 import {neon} from '@neondatabase/serverless';
 import {z} from 'zod';
 import {passesObviousClaimCheck} from './policy';
-import {aiDraftSchema,draftWordings,validateDraftSources} from '../../resume/ai-draft';
+import {aiDraftProviderSchema,aiDraftSchema,draftWordings,validateDraftSources} from '../../resume/ai-draft';
 
 export const runtime='nodejs';
 const MODEL='claude-sonnet-5';
 const fact=z.strictObject({factId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),factRevision:z.number().int().positive(),text:z.string().trim().min(1).max(2000)});
 const requestSchema=z.strictObject({schemaVersion:z.literal(2),requestId:z.uuid(),task:z.enum(['resume_draft','rewrite']),language:z.enum(['en','es']),selectedFacts:z.array(fact).min(1).max(20),sourceContentRevision:z.number().int().nonnegative(),rewrite:z.strictObject({text:z.string().trim().min(1).max(2000),style:z.enum(['professional','shorter','description','clearer'])}).optional()}).refine(value=>value.task==='rewrite'?!!value.rewrite:!value.rewrite);
-const outputSchema=z.toJSONSchema(aiDraftSchema,{target:'draft-7'});
+const outputSchema=aiDraftProviderSchema;
 const modelOutput=aiDraftSchema;
 const respond=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const configured=()=>process.env.PONDROOT_AI_ENABLED==='true'&&!!process.env.ANTHROPIC_API_KEY&&!!process.env.AI_DATABASE_URL;
@@ -39,10 +39,10 @@ For task rewrite, return only summary with the rewritten selected text and sourc
   const sql=neon(process.env.AI_DATABASE_URL!);const reserved=await sql`SELECT pondroot_ai.reserve(${parsed.data.requestId}::uuid) AS allowed`;
   if(reserved[0]?.allowed!==true)return respond({error:'Writing help has reached its limit. Continue by hand.'},429);
   const count=await fetch('https://api.anthropic.com/v1/messages/count_tokens',{method:'POST',headers,body:JSON.stringify({model:MODEL,system:professionalSystem,messages,output_config:{format:{type:'json_schema',schema:outputSchema}}}),signal:AbortSignal.timeout(10000),cache:'no-store'});
-  if(!count.ok)return respond({error:'Writing help is unavailable. Continue by hand.'},503);
+  if(!count.ok){console.error('[Pondroot AI] token count failed',count.status);return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
   const countValue:unknown=await count.json();if(!countValue||typeof countValue!=='object'||!('input_tokens' in countValue)||typeof countValue.input_tokens!=='number'||countValue.input_tokens>4000)return respond({error:'Choose fewer examples and try again.'},413);
   const provider=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model:MODEL,max_tokens:1200,system:professionalSystem,messages,output_config:{format:{type:'json_schema',schema:outputSchema}}}),signal:AbortSignal.timeout(30000),cache:'no-store'});
-  if(!provider.ok)return respond({error:'Writing help is unavailable. Continue by hand.'},503);
+  if(!provider.ok){console.error('[Pondroot AI] generation failed',provider.status);return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
   const envelope:unknown=await provider.json();if(!envelope||typeof envelope!=='object'||!('stop_reason' in envelope)||envelope.stop_reason!=='end_turn'||!('content' in envelope)||!Array.isArray(envelope.content))return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
   const content=envelope.content.find((block:unknown)=>!!block&&typeof block==='object'&&'type' in block&&block.type==='text'&&'text' in block&&typeof block.text==='string');
   if(!content||typeof content.text!=='string')return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
@@ -52,5 +52,5 @@ For task rewrite, return only summary with the rewritten selected text and sourc
   if(draftWordings(output.data).some(item=>!passesObviousClaimCheck(item.text,item.sourceFactIds.map(id=>byId.get(id)).join(' '))))return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
   if(parsed.data.task==='rewrite'&&(!output.data.summary||output.data.skills.length||output.data.experiences.length||output.data.education.length||output.data.training.length||output.data.unresolvedIssues.length))return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
   return respond(output.data);
- }catch{return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
+ }catch(error){console.error('[Pondroot AI] request failed',error instanceof Error?error.name:'Unknown error');return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
 }
