@@ -3,7 +3,7 @@
 import {useState} from 'react';
 import {useLanguage} from '../language';
 import {useResume} from './provider';
-import {removeBasedOnFact} from './model';
+import {removeBasedOnFact,authored} from './model';
 import {Suggestions} from './suggestions';
 import {VoiceInput} from './voice-input';
 import './resume.css';
@@ -21,10 +21,12 @@ export function DiscoverSkills() {
   function confirm() {
     const text = answer.trim();
     if (!text || facts.length >= 100) return;
+    const factId=crypto.randomUUID();
     update(current => ({
       ...current,
+      additionalSections: [...current.additionalSections.filter(s=>s.id!=='discovery-answers'),{id:'discovery-answers',included:true,heading:es?'Mi experiencia':'My experience',entries:[...(current.additionalSections.find(s=>s.id==='discovery-answers')?.entries??[]),{...authored(text),sourceRefs:[{factId,factRevision:1}]}]}],
       sourceFacts: [...current.sourceFacts, {
-        id: crypto.randomUUID(), revision: 1, text, topic: 'experience', origin: 'user_entered'
+        id: factId, revision: 1, text, topic: 'experience', origin: 'user_entered'
       }]
     }));
     setAnswer('');
@@ -34,7 +36,7 @@ export function DiscoverSkills() {
   function saveEdit(id: string) {
     const text = editText.trim();
     if (!text) return;
-    update(current => ({...removeBasedOnFact(current,id),sourceFacts:current.sourceFacts.map(fact=>fact.id===id?{...fact,text,revision:fact.revision+1}:fact)}));
+    update(current => {const next=removeBasedOnFact(current,id);const revision=(current.sourceFacts.find(f=>f.id===id)?.revision??0)+1;return {...next,additionalSections:next.additionalSections.map(s=>s.id==='discovery-answers'?{...s,entries:[...s.entries,{...authored(text),sourceRefs:[{factId:id,factRevision:revision}]}]}:s),sourceFacts:current.sourceFacts.map(fact=>fact.id===id?{...fact,text,revision}:fact)};});
     setEditing(null);
     setNotice(t('Your example was updated. Wording based on its old version was removed from the résumé.', 'Se actualizó tu ejemplo. Se quitaron del currículum las palabras basadas en la versión anterior.'));
   }
