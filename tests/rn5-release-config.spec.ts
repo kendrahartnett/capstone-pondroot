@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { adminAuthConfigured, inquiryIntakeConfigured } from '../lib/rn5-release';
+import { adminAuthConfigured, contactNotificationConfigured, inquiryIntakeConfigured } from '../lib/rn5-release';
 
 const development = {
   NODE_ENV: 'development',
@@ -35,4 +35,12 @@ test('development uses only test keys and does not need production activation', 
   expect(adminAuthConfigured(development)).toBe(true);
   expect(adminAuthConfigured({ ...development, CLERK_SECRET_KEY: 'sk_live_example' })).toBe(false);
   expect(inquiryIntakeConfigured({ ...development, PONDROOT_PARTNER_INQUIRY_ENABLED: 'true' }, 'PARTNER')).toBe(true);
+});
+
+test('contact notifications require the Resend key and both addresses', () => {
+  const configured={NODE_ENV:'development',RESEND_API_KEY:'re_test',CONTACT_FROM_EMAIL:'Pondroot <contact@example.test>',CONTACT_TO_EMAIL:'owner@example.test',NETWORK_DATABASE_URL:'postgresql://restricted'};
+  expect(contactNotificationConfigured(configured)).toBe(true);
+  expect(contactNotificationConfigured({...configured,CONTACT_TO_EMAIL:''})).toBe(false);
+  expect(contactNotificationConfigured({...configured,NODE_ENV:'production'})).toBe(false);
+  expect(contactNotificationConfigured({...configured,NODE_ENV:'production',NETWORK_NOTIFICATION_DATABASE_URL:'postgresql://notification',CRON_SECRET:'secret'})).toBe(true);
 });
