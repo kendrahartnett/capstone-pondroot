@@ -37,21 +37,15 @@ test('hiring guide offers independent written actions without a résumé gate',a
 test('document guide keeps A or B plus C distinct and stores no answer',async({page})=>{
  await page.goto('/documents');
  await expect(page.getByRole('link',{name:'Continue my résumé'}).first()).toHaveAttribute('href','/resume/edit');
- await expect(page.getByRole('heading',{name:'Option 1: One document from List A'})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Option 2: Two documents'})).toBeVisible();
- await expect(page.getByText('Permanent Resident Card (Green Card)')).toBeVisible();
- await expect(page.getByText('State identification card.')).toBeVisible();
- await page.getByLabel("I'd like to learn about List B.").check();
- await expect(page.getByRole('status')).toContainText('also need an acceptable List C choice');
- await page.getByLabel("I'd like to learn about List A.").check();
- await expect(page.getByRole('status')).toContainText('shows both identity and authorization');
+ await expect(page.getByRole('heading',{name:'One List A document'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'One List B plus one List C'})).toBeVisible();
+ await expect(page.getByRole('img',{name:/U.S. passport/})).toBeVisible();
+ await expect(page.getByRole('img',{name:/Social Security card.*Only if it has no disqualifying/})).toBeVisible();
+ await expect(page.getByText('You choose which acceptable documents to present.',{exact:false})).toBeVisible();
+ await expect(page.getByRole('link',{name:/official Form I-9 document lists/})).toHaveAttribute('href',/uscis.gov/);
  expect(await page.evaluate(()=>({local:localStorage.length,session:sessionStorage.length}))).toEqual({local:0,session:0});
  await page.reload();
- await expect(page.getByLabel("I'm not sure yet.")).toBeChecked();
- await page.getByLabel("I'm not sure yet.").focus();
- await page.keyboard.press('ArrowDown');
- await expect(page.getByLabel("I'd like to learn about List A.")).toBeChecked();
- const ready=page.getByRole('checkbox',{name:/I've got what I need!/});
+ const ready=page.getByRole('checkbox',{name:/I have the documents I need for work/});
  await expect(ready).not.toBeChecked();
  await expect(page.getByText("Nice work! You're making progress!")).toHaveCount(0);
  await ready.focus();await page.keyboard.press('Space');
@@ -60,7 +54,7 @@ test('document guide keeps A or B plus C distinct and stores no answer',async({p
  await ready.uncheck();
  await expect(page.getByText("Nice work! You're making progress!")).toHaveCount(0);
  await ready.check();await page.reload();
- await expect(page.getByRole('checkbox',{name:/I've got what I need!/})).not.toBeChecked();
+ await expect(page.getByRole('checkbox',{name:/I have the documents I need for work/})).not.toBeChecked();
  await expect(page.getByRole('link',{name:'Continue my résumé'})).toHaveAttribute('href','/resume/edit');
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
@@ -71,8 +65,7 @@ test('Spanish guide and document options remain usable',async({page})=>{
  await page.goto('/');await page.getByRole('button',{name:'Español'}).click();
  await page.getByRole('link',{name:'Lo que necesitas para empezar a trabajar'}).first().click();
  await expect(page.getByRole('heading',{name:'Entiende tus documentos para trabajar'})).toBeVisible();
- await page.getByLabel('Quiero aprender sobre la Lista B.').check();
- await expect(page.getByRole('status')).toContainText('Lista C');
+ await expect(page.getByRole('heading',{name:'Una Lista B más una Lista C'})).toBeVisible();
  await page.getByRole('navigation',{name:'Navegación principal'}).getByRole('link',{name:'Prepararse para trabajar'}).click();
  await expect(page.getByRole('heading',{name:'Prepárate para tu próximo empleo'})).toBeVisible();
  await expect(page.getByText('Un ATS es un sistema que algunos empleadores usan para reunir y organizar solicitudes de empleo.')).toBeVisible();
@@ -81,6 +74,6 @@ test('Spanish guide and document options remain usable',async({page})=>{
  await expect(page.getByRole('link',{name:'Editar mi currículum'})).toBeVisible();
  await page.locator('#help').getByRole('link',{name:'Lo que necesitas para empezar a trabajar'}).click();
  await expect(page.getByRole('heading',{name:'Entiende tus documentos para trabajar'})).toBeVisible();
- await page.getByRole('checkbox',{name:/¡Tengo lo que necesito!/}).check();
+ await page.getByRole('checkbox',{name:/Tengo los documentos que necesito/}).check();
  await expect(page.getByText('¡Bien hecho! ¡Estás avanzando!')).toBeVisible();
 });

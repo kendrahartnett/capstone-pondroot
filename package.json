@@ -8,13 +8,15 @@
     "start": "next start --hostname localhost",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
-    "test": "playwright test"
+    "test": "playwright test",
+    "setup:candidate-auth": "node scripts/setup-candidate-auth.mjs"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.10",
     "@neon/functions": "0.11.0",
     "@neondatabase/serverless": "1.2.1",
     "@pdf-lib/fontkit": "^1.1.1",
+    "better-auth": "^1.7.29",
     "next": "16.4.6",
     "pdf-lib": "^1.17.1",
     "pg": "8.23.1",
