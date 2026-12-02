@@ -1,6 +1,8 @@
 # Pondroot phases and checkpoints
 
-## Current status — December 1, 2026
+## Current status — December 2, 2026
+
+Candidate accounts and My Space are the active release checkpoint on `codex/candidate-accounts-dashboard`. The six-area dashboard, production-ready Better Auth configuration, dedicated Neon schema/role and explicit saved-work APIs have passed focused synthetic local checks; merge, Vercel deployment and real email delivery verification remain to be recorded. This checkpoint does not activate RN5 admin or RN7 matching. See [candidate account operations](CANDIDATE_ACCOUNTS.md). The RN1–RN7 table below records the previously merged phase state.
 
 This section supersedes earlier status statements below, which are retained as dated checkpoint evidence. Production is [Pondroot](https://capstone-pondroot.vercel.app/) on Vercel deployment `DxUSYchDQ`, sourced from `main` merge `7d335c0` ([PR #27](https://github.com/kendrahartnett/capstone-pondroot/pull/27)). The AI and voice availability endpoints returned `available: true`; a synthetic production AI request returned HTTP 200 with supported introduction, skills and experience, and a browser check confirmed that a short story enters the editor and survives a failed AI response. The product owner reports successful live acceptance of the AI-assisted résumé builder and DiscoverSkills in an owner-run production journey. That is owner acceptance of the live journey, not an independent model-safety study.
 
@@ -14,7 +16,7 @@ This section supersedes earlier status statements below, which are retained as d
 | RN6 — Opportunity discovery | **Public empty-state browse complete; real-opportunity activation pending.** Routes do not present a fictional opening as real. | Browser/build checks in RN6_DEMO.md. No verified public employer opening or candidate matching; fictional fixture is restricted to Preview/opt-in local development. | [PR #16](https://github.com/kendrahartnett/capstone-pondroot/pull/16) `5e5c726`, [#18](https://github.com/kendrahartnett/capstone-pondroot/pull/18) `c88bfd0` |
 | RN7 — Candidate connections | **Planned, not active.** Profile/consent/introduction design only. | Requires verified partnerships, exact candidate consent, secure storage and a separate activation review. Local candidate account preview is not RN7 production completion. | No RN7 release merge |
 
-The owner's acceptance changes RN3's release decision; it does not turn the deferred frozen evaluation, an earlier raw-output failure, or pending human accessibility sessions into passes. Candidate authentication, candidate dashboard/cloud save, production admin access, and employer matching are not complete. A live résumé is preparation, not evidence of employment outcomes.
+The owner's acceptance changes RN3's release decision; it does not turn the deferred frozen evaluation, an earlier raw-output failure, or pending human accessibility sessions into passes. Candidate account/dashboard/cloud save production verification is the current checkpoint; production admin access and employer matching remain incomplete. A live résumé is preparation, not evidence of employment outcomes.
 
 ## Historical checkpoint record
 

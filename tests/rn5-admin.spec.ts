@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('signed-out visitors cannot see the private admin dashboard', async ({ page }) => {
   await page.goto('/admin');
   await expect(page.getByRole('heading', { name: 'Administrator access' })).toBeVisible();
-  await expect(page.getByText('Please sign in with your administrator account.')).toBeVisible();
+  await expect(page.locator('.admin-notice')).toContainText(/Please sign in with your administrator account\.|Administrator access is not configured in this environment\./);
   await expect(page.getByRole('heading', { name: 'Your private workspace' })).toHaveCount(0);
 });
 

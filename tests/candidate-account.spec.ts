@@ -1,29 +1,89 @@
 import { expect, test } from '@playwright/test';
-import { candidateAuthConfigured } from '../lib/candidate-auth';
+import { candidateAuthConfigured, candidateSessionAccepted } from '../lib/candidate-auth';
 
-test('candidate auth stays off in production and needs an explicit local secret', () => {
-  const local = { NODE_ENV: 'development', CANDIDATE_AUTH_ENABLED: 'true', BETTER_AUTH_SECRET: 'a'.repeat(32) } as NodeJS.ProcessEnv;
-  expect(candidateAuthConfigured(local)).toBe(true);
-  expect(candidateAuthConfigured({ ...local, NODE_ENV: 'production' })).toBe(false);
-  expect(candidateAuthConfigured({ ...local, BETTER_AUTH_SECRET: '' })).toBe(false);
+test('production candidate auth needs its own database and mail configuration', () => {
+  const base = { NODE_ENV: 'production', CANDIDATE_AUTH_ENABLED: 'true', BETTER_AUTH_SECRET: 'a'.repeat(32), BETTER_AUTH_URL: 'https://capstone-pondroot.vercel.app' } as NodeJS.ProcessEnv;
+  expect(candidateAuthConfigured(base)).toBe(false);
+  expect(candidateAuthConfigured({ ...base, CANDIDATE_DATABASE_URL: 'postgresql://example.test/pondroot', CANDIDATE_RESEND_API_KEY: 'test', CANDIDATE_FROM_EMAIL: 'test@example.test' })).toBe(true);
+  expect(candidateSessionAccepted(false, base)).toBe(false);
 });
 
-test('candidate creates an account, signs out, and signs back in without saving a résumé', async ({ page }) => {
+test('saved-work API denies guests and cross-origin mutations', async ({ request }) => {
+  expect((await request.get('/api/candidate/work')).status()).toBe(401);
+  expect((await request.post('/api/candidate/work',{headers:{Origin:'https://outside.example','Content-Type':'application/json'},data:{kind:'progress',documentStatus:'ready',atsComplete:false,applicationComplete:false,interviewComplete:false,resourcesExplored:false}})).status()).toBe(403);
+});
+
+test('candidate chooses to save guest work; another account cannot read or alter it', async ({ page, browser }) => {
+  test.skip(process.env.PONDROOT_CANDIDATE_TESTS !== '1', 'Requires the isolated candidate integration database.');
   const email = `synthetic-${crypto.randomUUID()}@example.test`;
   const password = `Local test password ${crypto.randomUUID()}`;
-  await page.goto('/account');
-  await page.getByRole('button', { name: 'Create an account' }).click();
-  await page.getByLabel('Name').fill('Synthetic Candidate');
+  await page.goto('/resume/edit');
+  await page.getByLabel('Name',{exact:true}).fill('Synthetic Candidate');
+  await page.getByRole('button',{name:'Introduction',exact:true}).click();
+  await page.getByRole('textbox',{name:'Introduction',exact:true}).fill('I cleaned guest rooms and helped new teammates learn the routine.');
+  await page.getByRole('link',{name:'Create Account'}).click();
+  await page.getByLabel('Name',{exact:true}).fill('Synthetic Candidate');
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Create account' }).click();
-  await expect(page.getByRole('heading', { name: 'You are signed in.' })).toBeVisible();
-  await expect(page.getByText('Signing in does not save or share it.')).toBeVisible();
-  await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('heading', { name: 'Sign in to Pondroot' })).toBeVisible();
+  await page.getByRole('button',{name:'Create account'}).click();
+  await expect(page).toHaveURL(/\/my-space/);
+  await expect(page.getByRole('heading',{name:'Welcome back!'})).toBeVisible();
+  await expect(page.getByText('0 of 5 milestones completed')).toBeVisible();
+  await page.getByLabel('Name this résumé').fill('Synthetic first résumé');
+  await page.getByRole('button',{name:'Save current résumé online'}).click();
+  await expect(page.getByText('1 of 5 milestones completed')).toBeVisible();
+  await page.getByLabel('My current status').selectOption('gathering');
+  await expect(page.getByText('2 of 5 milestones completed')).toBeVisible();
+  await page.getByLabel('ATS',{exact:true}).check();
+  await expect(page.getByText('3 of 5 milestones completed')).toBeVisible();
+  await page.getByLabel('I explored job resources').check();
+  await expect(page.getByText('4 of 5 milestones completed')).toBeVisible();
+  await expect(page.getByText('Synthetic first résumé')).toBeVisible();
+  await page.screenshot({path:'test-results/candidate-dashboard.png',fullPage:true});
+  const saved = await page.evaluate(async () => (await (await fetch('/api/candidate/work')).json()).resumes[0] as {id:string;draft:string;title:string;revision:number});
+  const versions = await page.evaluate(async item => {
+    const body={kind:'resume',id:item.id,revision:item.revision,title:item.title,draft:item.draft};
+    const first=await fetch('/api/candidate/work',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const stale=await fetch('/api/candidate/work',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return {first:first.status,stale:stale.status};
+  },saved);
+  expect(versions).toEqual({first:200,stale:409});
+  const other = await browser.newPage();
+  const otherPassword = `Local test password ${crypto.randomUUID()}`;
+  await other.goto('/account?create=1');
+  await other.getByLabel('Name',{exact:true}).fill('Other Synthetic Candidate');
+  await other.getByLabel('Email').fill(`other-synthetic-${crypto.randomUUID()}@example.test`);
+  await other.getByLabel('Password').fill(otherPassword);
+  await other.getByRole('button',{name:'Create account'}).click();
+  await expect(other).toHaveURL(/\/my-space/);
+  const isolation = await other.evaluate(async item => {
+    const get = await fetch('/api/candidate/work');
+    const own = await get.json();
+    const update = await fetch('/api/candidate/work',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'resume',id:item.id,revision:item.revision,title:'Changed by another account',draft:item.draft})});
+    const remove = await fetch(`/api/candidate/work?kind=resume&id=${item.id}`,{method:'DELETE'});
+    return {ownTitles:own.resumes.map((resume:{title:string})=>resume.title),update:update.status,remove:remove.status};
+  },saved);
+  expect(isolation).toEqual({ownTitles:[],update:404,remove:404});
+  await other.getByRole('link',{name:'Manage account and privacy'}).click();
+  await other.getByLabel('I understand this cannot be undone.').check();
+  await other.getByLabel('Enter your password to delete').fill(otherPassword);
+  await other.getByRole('button',{name:'Permanently delete my account'}).click();
+  await expect(other).toHaveURL(/\/account(?:\?.*)?$/);
+  await other.close();
+  await page.getByRole('link',{name:'Manage account and privacy'}).click();
+  await page.getByRole('button',{name:'Sign out'}).click();
+  await expect(page).toHaveURL(/\/account(?:\?.*)?$/);
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password').fill(password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'You are signed in.' })).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Continue as a guest' })).toBeVisible();
+  await page.getByRole('button',{name:'Sign in',exact:true}).click();
+  await expect(page.getByText('Synthetic first résumé')).toBeVisible();
+  await page.getByRole('button',{name:'Edit',exact:true}).click();
+  await page.getByRole('button',{name:'Introduction',exact:true}).click();
+  await expect(page.getByRole('textbox',{name:'Introduction',exact:true})).toHaveValue('I cleaned guest rooms and helped new teammates learn the routine.');
+  await page.getByRole('link',{name:'My Space'}).click();
+  await page.getByRole('link',{name:'Manage account and privacy'}).click();
+  await page.getByLabel('I understand this cannot be undone.').check();
+  await page.getByLabel('Enter your password to delete').fill(password);
+  await page.getByRole('button',{name:'Permanently delete my account'}).click();
+  await expect(page).toHaveURL(/\/account(?:\?.*)?$/);
 });

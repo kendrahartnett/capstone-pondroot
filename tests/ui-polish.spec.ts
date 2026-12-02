@@ -45,7 +45,7 @@ test('animated CTA keeps its label readable on hover and focus',async({page})=>{
 });
 
 test('document readiness checkbox remains optional and keyboard accessible',async({page})=>{
- await page.goto('/documents');const ready=page.getByRole('checkbox',{name:/I've got what I need!/});
+ await page.goto('/documents');const ready=page.getByRole('checkbox',{name:/I have the documents I need for work/});
  await ready.focus();await ready.press('Space');await expect(ready).toBeChecked();
  await expect(page.getByText("Nice work! You're making progress!")).toBeVisible();
  await ready.press('Space');await expect(ready).not.toBeChecked();

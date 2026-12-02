@@ -12,7 +12,7 @@ import {ResumePaper} from './output';
 import {resumeBlocks} from './export-model';
 
 export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolean;autoStart?:boolean}){
- const {draft,generation,isCurrent,adopt,update,assistantRequested,consumeAssistantRequest}=useResume();const {es}=useLanguage();const router=useRouter();const t=(en:string,sp:string)=>es?sp:en;
+ const {draft,generation,isCurrent,adopt,update,assistantRequested,consumeAssistantRequest,rememberConfirmedSkills}=useResume();const {es}=useLanguage();const router=useRouter();const t=(en:string,sp:string)=>es?sp:en;
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
  const [available,setAvailable]=useState<boolean|null>(null);
@@ -54,7 +54,7 @@ export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolea
  // send reads the draft captured when availability resolved for this entry action.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[autoStart,assistantRequested,available]);
- function applyDraft(approved:boolean){if(!proposal||!unchanged||busy)return;const selected=new Set(proposal.skills.filter((_,index)=>selectedSkills.has(index)).map(skill=>skill.text));const next={...proposal.draft,skills:proposal.draft.skills.filter(skill=>skill.origin==='user'||selected.has(skill.text))};adopt(next,approved);setProposal(null);if(approved)router.push('/resume/preview');}
+ function applyDraft(approved:boolean){if(!proposal||!unchanged||busy)return;const chosen=proposal.skills.filter((_,index)=>selectedSkills.has(index));const selected=new Set(chosen.map(skill=>skill.text));const next={...proposal.draft,skills:proposal.draft.skills.filter(skill=>skill.origin==='user'||selected.has(skill.text))};if(!introOnly)rememberConfirmedSkills(chosen.map(skill=>({name:skill.text,category:skill.category,explanation:skill.explanation})));adopt(next,approved);setProposal(null);if(approved)router.push('/resume/preview');}
  const shownProposal=proposal?{...proposal.draft,skills:proposal.draft.skills.filter(skill=>skill.origin==='user'||proposal.skills.some((item,index)=>selectedSkills.has(index)&&item.text===skill.text))}:null;
  return <section className="discovery-examples" aria-label={t('AI résumé writing','Redacción del currículum con IA')}>{!proposal&&<><h2 id="writing-help-title">{proposal?t('Your résumé draft','Tu borrador de currículum'):t('Ready for a draft?','¿Listo para un borrador?')}</h2>
   <p>{t('AI does the writing. You review your résumé and choose what fits.','La IA escribe. Tú revisas tu currículum y eliges lo que te representa.')}</p></>}
