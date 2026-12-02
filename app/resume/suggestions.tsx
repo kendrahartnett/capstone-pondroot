@@ -1,7 +1,6 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import {useRouter} from 'next/navigation';
-import Link from 'next/link';
 import {useLanguage} from '../language';
 import {AnimatedButton} from '../animated-cta';
 import {useResume} from './provider';
@@ -13,7 +12,7 @@ import {resumeBlocks} from './export-model';
 
 export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolean;autoStart?:boolean}){
  const {draft,generation,isCurrent,adopt,update,assistantRequested,consumeAssistantRequest,rememberConfirmedSkills}=useResume();const {es}=useLanguage();const router=useRouter();const t=(en:string,sp:string)=>es?sp:en;
- const [busy,setBusy]=useState(false);
+ const [busy,setBusy]=useState(false),[writeAfterStory,setWriteAfterStory]=useState(false);
  const [error,setError]=useState('');
  const [available,setAvailable]=useState<boolean|null>(null);
  const [selectedSkills,setSelectedSkills]=useState<Set<number>>(new Set());
@@ -30,6 +29,7 @@ export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolea
   : draft.sourceFacts.filter(f=>f.topic!=='other'&&f.text.trim());
  const total=facts.reduce((n,f)=>n+f.text.length,0);
  const hasContact=facts.some(f=>/[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d[\d\s().-]{7,}\d/.test(f.text));
+ const newFactHasContact=/[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d[\d\s().-]{7,}\d/.test(newFact);
  const unchanged=proposal&&proposal.source===draft&&proposal.generation===generation;
  async function send(){
   if(!facts.length||facts.length>20||total>12000||hasContact||busy)return;
@@ -54,19 +54,24 @@ export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolea
  // send reads the draft captured when availability resolved for this entry action.
  // eslint-disable-next-line react-hooks/exhaustive-deps
  },[autoStart,assistantRequested,available]);
+ useEffect(()=>{if(!writeAfterStory)return;const timer=setTimeout(()=>{setWriteAfterStory(false);void send();},0);return()=>clearTimeout(timer);
+ // The user's button press is the only trigger; wait one render for the saved story fact.
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[writeAfterStory,draft.sourceFacts.length]);
+ function writeWithLatestStory(){const text=newFact.trim();if(text){if(draft.sourceFacts.length>=100||facts.length>=20||newFactHasContact)return;update(current=>({...current,sourceFacts:[...current.sourceFacts,{id:crypto.randomUUID(),revision:1,text,topic:'experience',origin:'user_entered'}]}));setNewFact('');setWriteAfterStory(true);}else void send();}
  function applyDraft(approved:boolean){if(!proposal||!unchanged||busy)return;const chosen=proposal.skills.filter((_,index)=>selectedSkills.has(index));const selected=new Set(chosen.map(skill=>skill.text));const next={...proposal.draft,skills:proposal.draft.skills.filter(skill=>skill.origin==='user'||selected.has(skill.text))};if(!introOnly)rememberConfirmedSkills(chosen.map(skill=>({name:skill.text,category:skill.category,explanation:skill.explanation})));adopt(next,approved);setProposal(null);if(approved)router.push('/resume/preview');}
  const shownProposal=proposal?{...proposal.draft,skills:proposal.draft.skills.filter(skill=>skill.origin==='user'||proposal.skills.some((item,index)=>selectedSkills.has(index)&&item.text===skill.text))}:null;
- return <section className="discovery-examples" aria-label={t('AI résumé writing','Redacción del currículum con IA')}>{!proposal&&<><h2 id="writing-help-title">{proposal?t('Your résumé draft','Tu borrador de currículum'):t('Ready for a draft?','¿Listo para un borrador?')}</h2>
-  <p>{t('AI does the writing. You review your résumé and choose what fits.','La IA escribe. Tú revisas tu currículum y eliges lo que te representa.')}</p></>}
-  {available!==false&&<p id={introOnly?'intro-ai-disclosure':'story-ai-disclosure'}>{introOnly?t('This button sends your introduction to Claude (Anthropic) to rewrite it.','Este botón envía tu perfil a Claude (Anthropic) para reescribirlo.'):t('This button sends your saved story examples to Claude (Anthropic) to write your draft. Leave out private details.','Este botón envía los ejemplos guardados de tu historia a Claude (Anthropic) para crear tu borrador. Omite los datos privados.')}</p>}
+ return <section className="editor-ai-assistant" aria-label={t('AI résumé writing','Redacción del currículum con IA')}>{!proposal&&<><h2 id="writing-help-title">{t('Write from your story','Escribir a partir de tu historia')}</h2>
+  <p>{t('Share one thing you did. AI can suggest wording; you decide what to keep.','Comparte algo que hayas hecho. La IA puede sugerir palabras; tú decides qué conservar.')}</p></>}
   {hasContact&&<p role="status">{t('Remove email addresses and phone numbers before using AI.','Quita los correos y números de teléfono antes de usar la IA.')}</p>}
-  {!introOnly&&!facts.length&&<p role="status">{t('Start with one task, school experience, or way you helped someone. Add it to your story when you are ready; you can keep editing now.','Comienza con una tarea, una experiencia escolar o una forma en que ayudaste a alguien. Agrégala a tu historia cuando quieras; puedes seguir editando ahora.')}</p>}
+  {newFactHasContact&&<p role="status">{t('Leave email addresses and phone numbers out of your story before using AI.','No incluyas correos electrónicos ni números de teléfono en tu historia antes de usar la IA.')}</p>}
   {(facts.length>20||total>12000)&&<p role="status">{t('Shorten your saved story to use AI.','Acorta tu historia guardada para usar la IA.')}</p>}
   {busy&&<p role="status">{t('Writing your draft…','Escribiendo tu borrador…')}</p>}
-  {!proposal&&available===true&&<AnimatedButton type="button" aria-describedby={introOnly?'intro-ai-disclosure':'story-ai-disclosure'} disabled={!facts.length||facts.length>20||total>12000||hasContact||busy} onClick={send}>{introOnly?t('Polish my introduction with AI','Mejorar la redacción de mi perfil con IA'):t('Retry AI writing','Reintentar con IA')}</AnimatedButton>}
+  {!introOnly&&!proposal&&<div className="follow-up"><label className="resume-field">{facts.length?t('Add another detail (optional)','Agrega otro detalle (opcional)'):t('What is one thing you have done?','¿Qué es algo que has hecho?')}<textarea maxLength={2000} rows={3} value={newFact} onChange={event=>setNewFact(event.target.value)}/></label></div>}
+  {!proposal&&available===true&&<AnimatedButton type="button" aria-describedby={introOnly?'intro-ai-disclosure':'story-ai-disclosure'} disabled={introOnly?!facts.length||hasContact||busy:(!facts.length&&!newFact.trim())||facts.length>=20&&!!newFact.trim()||facts.length>20||total+newFact.length>12000||hasContact||newFactHasContact||busy} onClick={introOnly?send:writeWithLatestStory}>{introOnly?t('Polish my introduction with AI','Mejorar la redacción de mi perfil con IA'):error?t('Retry AI writing','Reintentar con IA'):t('Write with AI','Escribir con IA')}</AnimatedButton>}
+  {available!==false&&<p id={introOnly?'intro-ai-disclosure':'story-ai-disclosure'} className="ai-button-disclosure">{introOnly?t('This button sends your introduction to Claude (Anthropic) to rewrite it.','Este botón envía tu perfil a Claude (Anthropic) para reescribirlo.'):t('This button sends your saved story examples to Claude (Anthropic) to write your draft. Leave out private details.','Este botón envía los ejemplos guardados de tu historia a Claude (Anthropic) para crear tu borrador. Omite los datos privados.')}</p>}
   {!proposal&&available===false&&<p role="status">{t('AI writing help is unavailable right now. Your work is still here, and you can continue by hand.','La ayuda de escritura con IA no está disponible ahora. Tu trabajo sigue aquí y puedes continuar por tu cuenta.')}</p>}
   {error&&<p role="alert">{error}</p>}
-  {!introOnly&&!proposal&&<div className="follow-up"><label className="resume-field">{facts.length?t('What else did you do, learn, or help with? (optional)','¿Qué más hiciste, aprendiste o ayudaste a hacer? (opcional)'):t('What is one thing you have done? Work, learning, and helping others all count.','¿Qué es algo que hayas hecho? El trabajo, el aprendizaje y ayudar a otros cuentan.')}<textarea maxLength={2000} rows={3} value={newFact} onChange={event=>setNewFact(event.target.value)}/></label><button type="button" disabled={!newFact.trim()||draft.sourceFacts.length>=100} onClick={()=>{const text=newFact.trim();update(current=>({...current,sourceFacts:[...current.sourceFacts,{id:crypto.randomUUID(),revision:1,text,topic:'experience',origin:'user_entered'}]}));setNewFact('');}}>{t('Add to my story','Agregar a mi historia')}</button></div>}
   {proposal&&shownProposal&&<div className="complete-draft"><h3 ref={draftHeading} tabIndex={-1}>{t('Your résumé draft','Tu borrador de currículum')}</h3><p>{t('Does this describe you? Read it once. Change anything you need.','¿Esto te describe? Léelo una vez. Cambia lo que necesites.')}</p><ResumePaper blocks={resumeBlocks(shownProposal,es,true)}/>
    {!!proposal.skills.length&&<section className="discovered-skills" aria-labelledby="discovered-skills-title"><h4 id="discovered-skills-title">{t("Look at the skills you've already developed",'Mira las habilidades que ya has desarrollado')}</h4><p>{t('Check each skill that fits. Confirmed skills appear in the preview and transfer into your résumé. You can edit them later.','Marca cada habilidad que te represente. Las habilidades confirmadas aparecerán en la vista previa y pasarán a tu currículum. Podrás editarlas después.')}</p><div className="skill-groups">{(['power','work'] as const).map(category=>{const items=proposal.skills.map((item,index)=>({item,index})).filter(({item})=>item.category===category);return items.length?<section key={category}><h5>{category==='power'?t('Your Power Skills','Tus habilidades personales'):t('Your Work Skills','Tus habilidades de trabajo')}</h5><ul>{items.map(({item,index})=><li key={`${category}-${index}`}><label><input type="checkbox" checked={selectedSkills.has(index)} onChange={event=>setSelectedSkills(current=>{const next=new Set(current);if(event.target.checked)next.add(index);else next.delete(index);return next;})}/><strong>{item.text}</strong></label><span>{item.explanation}</span></li>)}</ul></section>:null;})}</div></section>}
    <details><summary>{t('What this draft is based on','En qué se basa este borrador')}</summary><p>{t('Your existing résumé is kept. New wording comes from the saved examples or the introduction you sent. Pondroot has not independently verified your experience.','Se conserva tu currículum actual. Las nuevas palabras vienen de los ejemplos guardados o el perfil que enviaste. Pondroot no ha verificado tu experiencia de forma independiente.')}</p>{proposal.draft.sourceFacts.filter(f=>proposal.factIds.includes(f.id)).map(f=><p key={f.id}>{f.text}</p>)}</details>
@@ -74,6 +79,5 @@ export function Suggestions({introOnly=false,autoStart=false}:{introOnly?:boolea
    {!unchanged&&<p role="alert">{t('Your story or résumé changed. Build a new draft to include your changes.','Tu historia o currículum cambió. Crea un nuevo borrador para incluir los cambios.')}</p>}
    <div className="discovery-actions"><AnimatedButton type="button" disabled={!unchanged||busy} onClick={()=>applyDraft(true)}>{t('Looks right — Continue','Está bien — Continuar')}</AnimatedButton><button type="button" disabled={!unchanged||busy} onClick={()=>applyDraft(false)}>{t('Edit my résumé','Editar mi currículum')}</button><button type="button" disabled={busy||!facts.length||hasContact||facts.length>20||total>12000} onClick={send}>{t('Try different wording','Probar otras palabras')}</button></div>
   </div>}
-  {!introOnly&&<div className="start-actions"><Link href="/resume/experience">{t('Review or add to my story','Revisar o agregar a mi historia')}</Link></div>}
  </section>;
 }
