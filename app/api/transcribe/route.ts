@@ -6,7 +6,7 @@ const available=()=>process.env.PONDROOT_VOICE_ENABLED==='true'&&!!process.env.D
 export function GET(){return reply({available:available()});}
 export async function POST(request:Request){
  if(!available())return reply({error:'unavailable'},503);
- if(request.headers.get('origin')!==(process.env.PONDROOT_VOICE_APP_ORIGIN||new URL(request.url).origin))return reply({error:'origin'},403);
+ if(request.headers.get('origin')!==new URL(request.url).origin)return reply({error:'origin'},403);
  const id=request.headers.get('x-request-id'),language=new URL(request.url).searchParams.get('language');
  if(!id||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!['en','es'].includes(language||''))return reply({error:'request'},400);
  if(request.headers.get('content-type')!=='audio/wav')return reply({error:'format'},415);
@@ -23,9 +23,9 @@ export async function POST(request:Request){
   const rows=await sql`SELECT pondroot_ai.reserve(${id}::uuid) AS allowed`;
   if(rows[0]?.allowed!==true)return reply({error:'limit'},429);
   const result=await fetch(`https://api.deepgram.com/v1/listen?model=nova-3&language=${language}&smart_format=true&mip_opt_out=true`,{method:'POST',headers:{Authorization:`Token ${process.env.DEEPGRAM_API_KEY}`,'Content-Type':'audio/wav'},body:bytes,cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(25000)])});
-  if(!result.ok)return reply({error:'unavailable'},503);
+  if(!result.ok){console.error('[Pondroot voice] transcription failed',result.status);return reply({error:'unavailable'},503);}
   const data=await result.json();const transcript=data?.results?.channels?.[0]?.alternatives?.[0]?.transcript;
   if(typeof transcript!=='string'||transcript.length>2000)return reply({error:'unavailable'},503);
   return reply({transcript});
- }catch{return reply({error:'unavailable'},503);}
+ }catch(error){console.error('[Pondroot voice] request failed',error instanceof Error?error.name:'Unknown error');return reply({error:'unavailable'},503);}
 }
