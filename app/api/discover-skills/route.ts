@@ -5,6 +5,7 @@ import {passesObviousClaimCheck} from './policy';
 import {AI_EFFORT,AI_MAX_OUTPUT_TOKENS,AI_MODEL,AI_SYSTEM_PROMPT,aiDraftProviderSchema,aiDraftSchema,draftWordings,validateDraftSources} from '../../resume/ai-draft';
 
 export const runtime='nodejs';
+export const maxDuration=60;
 const fact=z.strictObject({factId:z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),factRevision:z.number().int().positive(),text:z.string().trim().min(1).max(2000)});
 const requestSchema=z.strictObject({schemaVersion:z.literal(2),requestId:z.uuid(),task:z.enum(['resume_draft','rewrite']),language:z.enum(['en','es']),selectedFacts:z.array(fact).min(1).max(20),sourceContentRevision:z.number().int().nonnegative(),rewrite:z.strictObject({text:z.string().trim().min(1).max(2000),style:z.enum(['professional','shorter','description','clearer'])}).optional()}).refine(value=>value.task==='rewrite'?!!value.rewrite:!value.rewrite);
 const outputSchema=aiDraftProviderSchema;
@@ -32,7 +33,7 @@ export async function POST(request:Request){
   const count=await fetch('https://api.anthropic.com/v1/messages/count_tokens',{method:'POST',headers,body:JSON.stringify({model:AI_MODEL,system:AI_SYSTEM_PROMPT,messages,output_config:outputConfig}),signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!count.ok){console.error('[Pondroot AI] token count failed',count.status);return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
   const countValue:unknown=await count.json();if(!countValue||typeof countValue!=='object'||!('input_tokens' in countValue)||typeof countValue.input_tokens!=='number'||countValue.input_tokens>4000)return respond({error:'Choose fewer examples and try again.'},413);
-  const provider=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model:AI_MODEL,max_tokens:AI_MAX_OUTPUT_TOKENS,system:AI_SYSTEM_PROMPT,messages,output_config:outputConfig}),signal:AbortSignal.timeout(30000),cache:'no-store'});
+  const provider=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers,body:JSON.stringify({model:AI_MODEL,max_tokens:AI_MAX_OUTPUT_TOKENS,system:AI_SYSTEM_PROMPT,messages,output_config:outputConfig}),signal:AbortSignal.timeout(45000),cache:'no-store'});
   if(!provider.ok){console.error('[Pondroot AI] generation failed',provider.status);return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
   const envelope:unknown=await provider.json();if(!envelope||typeof envelope!=='object'||!('stop_reason' in envelope)||envelope.stop_reason!=='end_turn'||!('content' in envelope)||!Array.isArray(envelope.content)){console.error('[Pondroot AI] invalid envelope',envelope&&typeof envelope==='object'&&'stop_reason' in envelope?envelope.stop_reason:'unknown');return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);}
   const content=envelope.content.find((block:unknown)=>!!block&&typeof block==='object'&&'type' in block&&block.type==='text'&&'text' in block&&typeof block.text==='string');
@@ -40,8 +41,11 @@ export async function POST(request:Request){
   const output=modelOutput.safeParse(JSON.parse(content.text));if(!output.success){console.error('[Pondroot AI] invalid response schema');return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);}
   if(!validateDraftSources(output.data,facts)){console.error('[Pondroot AI] invalid source links');return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);}
   const byId=new Map(facts.map(f=>[f.factId,f.text]));
-  if(draftWordings(output.data).some(item=>!passesObviousClaimCheck(item.text,item.sourceFactIds.map(id=>byId.get(id)).join(' ')))){console.error('[Pondroot AI] unsupported claim');return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);}
-  if(parsed.data.task==='rewrite'&&(!output.data.summary||output.data.skills.length||output.data.experiences.length||output.data.education.length||output.data.training.length||output.data.unresolvedIssues.length))return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
-  return respond(output.data);
+  const supported=(item:{text:string;sourceFactIds:string[]})=>passesObviousClaimCheck(item.text,item.sourceFactIds.map(id=>byId.get(id)).join(' '));
+  const safe={...output.data,summary:output.data.summary&&supported(output.data.summary)?output.data.summary:null,skills:output.data.skills.filter(item=>supported(item)&&supported({text:item.explanation,sourceFactIds:item.sourceFactIds})),experiences:output.data.experiences.map(group=>({bullets:group.bullets.filter(supported)})).filter(group=>group.bullets.length>0),education:output.data.education.filter(supported),training:output.data.training.filter(supported)};
+  if(draftWordings(safe).length!==draftWordings(output.data).length)console.error('[Pondroot AI] unsupported wording removed');
+  if(!draftWordings(safe).length)return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
+  if(parsed.data.task==='rewrite'&&(!safe.summary||safe.skills.length||safe.experiences.length||safe.education.length||safe.training.length||safe.unresolvedIssues.length))return respond({error:'Writing help could not be reviewed. Continue by hand.'},503);
+  return respond(safe);
  }catch(error){console.error('[Pondroot AI] request failed',error instanceof Error?error.name:'Unknown error');return respond({error:'Writing help is unavailable. Continue by hand.'},503);}
 }

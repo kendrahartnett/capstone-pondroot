@@ -1,15 +1,17 @@
 'use client';
 
 import {useState} from 'react';
+import {useRouter} from 'next/navigation';
+import Link from 'next/link';
 import {useLanguage} from '../language';
 import {useResume} from './provider';
 import {removeBasedOnFact,authored} from './model';
-import {Suggestions} from './suggestions';
 import {VoiceInput} from './voice-input';
 import './resume.css';
 
 export function DiscoverSkills() {
-  const {draft, update, generation} = useResume();
+  const {draft, update, generation, requestAssistant} = useResume();
+  const router=useRouter();
   const {es} = useLanguage();
   const [answer, setAnswer] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
@@ -81,7 +83,14 @@ export function DiscoverSkills() {
       </li>)}</ol>
     </section>}
 
-    <Suggestions/>
+    <section className="discovery-examples" aria-labelledby="writing-help-title">
+      <h2 id="writing-help-title">{t('Ready to build your résumé?','¿Listo para crear tu currículum?')}</h2>
+      <p>{t('You can start with just a few words. Your story will go with you into the builder, where AI can help fill supported sections and ask what else matters. Unknown details stay blank.','Puedes comenzar con unas pocas palabras. Tu historia irá contigo al editor, donde la IA puede ayudar con las secciones respaldadas y preguntar qué más importa. Los datos desconocidos quedarán en blanco.')}</p>
+      <p id="story-ai-disclosure">{t('After you enter the builder, your story examples are sent to Claude (Anthropic) for writing help. Leave out private details. You review all suggested wording before using it.','Al entrar al editor, tus ejemplos se envían a Claude (Anthropic) para recibir ayuda con la redacción. Omite los datos privados. Revisas todas las sugerencias antes de usarlas.')}</p>
+      <button type="button" aria-describedby="story-ai-disclosure" disabled={!!answer.trim()&&facts.length>=100} onClick={()=>{if(answer.trim())confirm();requestAssistant();router.push('/resume/edit');}}>{t('Build my résumé with AI','Crear mi currículum con IA')}</button>
+      {!!answer.trim()&&<p>{t('Your current answer will be added to your story when you continue.','Tu respuesta actual se agregará a tu historia al continuar.')}</p>}
+    </section>
+    <p><Link href="/resume/edit">{t('Continue to my résumé','Continuar a mi currículum')}</Link></p>
 
   </main>;
 }
