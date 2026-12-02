@@ -23,6 +23,7 @@ CREATE TABLE IF NOT EXISTS pondroot_candidate.candidate_skill (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS candidate_skill_owner ON pondroot_candidate.candidate_skill(user_id);
+CREATE UNIQUE INDEX IF NOT EXISTS candidate_skill_unique ON pondroot_candidate.candidate_skill(user_id,category,lower(name));
 
 CREATE TABLE IF NOT EXISTS pondroot_candidate.candidate_progress (
   user_id text PRIMARY KEY REFERENCES pondroot_candidate."user"(id) ON DELETE CASCADE,

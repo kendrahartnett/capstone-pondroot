@@ -54,17 +54,20 @@ export async function POST(request:Request) {
       const result=await db.query('INSERT INTO pondroot_candidate.candidate_resume(id,user_id,title,draft) VALUES($1,$2,$3,$4) RETURNING id,revision',[crypto.randomUUID(),userId,data.title,data.draft]);
       return reply(201,{id:result.rows[0].id,revision:result.rows[0].revision});
     }
-    if(data.kind==='skill') {
-      const count=await db.query('SELECT count(*)::int AS count FROM pondroot_candidate.candidate_skill WHERE user_id=$1',[userId]);
-      if(count.rows[0].count>=100)return reply(409,{error:'Delete an older skill before adding another.'});
-      const result=await db.query('INSERT INTO pondroot_candidate.candidate_skill(id,user_id,name,category,explanation) VALUES($1,$2,$3,$4,$5) RETURNING id',[crypto.randomUUID(),userId,data.skill.name,data.skill.category,data.skill.explanation]);
-      return reply(201,{id:result.rows[0].id});
-    }
-    if(data.kind==='skills'){
-      const count=await db.query('SELECT count(*)::int AS count FROM pondroot_candidate.candidate_skill WHERE user_id=$1',[userId]);
-      if(count.rows[0].count+data.skills.length>100)return reply(409,{error:'Delete older skills before saving more.'});
-      const client=await db.connect();try{await client.query('BEGIN');for(const item of data.skills)await client.query('INSERT INTO pondroot_candidate.candidate_skill(id,user_id,name,category,explanation) VALUES($1,$2,$3,$4,$5)',[crypto.randomUUID(),userId,item.name,item.category,item.explanation]);await client.query('COMMIT');}catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
-      return reply(201,{saved:data.skills.length});
+    if(data.kind==='skill'||data.kind==='skills'){
+      const items=data.kind==='skill'?[data.skill]:data.skills;
+      const client=await db.connect();let saved=0;
+      try {
+        await client.query('BEGIN');
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))',[userId]);
+        const existing=await client.query('SELECT category,lower(name) AS name FROM pondroot_candidate.candidate_skill WHERE user_id=$1',[userId]);
+        const known=new Set(existing.rows.map(row=>`${row.category}:${row.name}`));
+        const fresh=items.filter(item=>{const key=`${item.category}:${item.name.toLocaleLowerCase()}`;if(known.has(key))return false;known.add(key);return true;});
+        if((existing.rowCount??0)+fresh.length>100){await client.query('ROLLBACK');return reply(409,{error:'Delete older skills before saving more.'});}
+        for(const item of fresh){const result=await client.query('INSERT INTO pondroot_candidate.candidate_skill(id,user_id,name,category,explanation) VALUES($1,$2,$3,$4,$5) ON CONFLICT DO NOTHING RETURNING id',[crypto.randomUUID(),userId,item.name,item.category,item.explanation]);saved+=result.rowCount??0;}
+        await client.query('COMMIT');
+      } catch(error){await client.query('ROLLBACK');throw error;}finally{client.release();}
+      return reply(saved?201:200,{saved});
     }
     await db.query(`INSERT INTO pondroot_candidate.candidate_progress(user_id,document_status,ats_complete,application_complete,interview_complete,resources_explored,updated_at)
       VALUES($1,$2,$3,$4,$5,$6,now()) ON CONFLICT(user_id) DO UPDATE SET document_status=EXCLUDED.document_status,ats_complete=EXCLUDED.ats_complete,application_complete=EXCLUDED.application_complete,interview_complete=EXCLUDED.interview_complete,resources_explored=EXCLUDED.resources_explored,updated_at=now()`,[userId,data.documentStatus,data.atsComplete,data.applicationComplete,data.interviewComplete,data.resourcesExplored]);

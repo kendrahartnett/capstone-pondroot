@@ -14,6 +14,7 @@ test('saved-work API denies guests and cross-origin mutations', async ({ request
 });
 
 test('candidate chooses to save guest work; another account cannot read or alter it', async ({ page, browser }) => {
+  test.setTimeout(60_000);
   test.skip(process.env.PONDROOT_CANDIDATE_TESTS !== '1', 'Requires the isolated candidate integration database.');
   const email = `synthetic-${crypto.randomUUID()}@example.test`;
   const password = `Local test password ${crypto.randomUUID()}`;
@@ -38,6 +39,24 @@ test('candidate chooses to save guest work; another account cannot read or alter
   await expect(page.getByText('3 of 5 milestones completed')).toBeVisible();
   await page.getByLabel('I explored job resources').check();
   await expect(page.getByText('4 of 5 milestones completed')).toBeVisible();
+  const skillSave = await page.evaluate(async () => {
+    const body={kind:'skills',skills:[
+      {name:'Time management',category:'power',explanation:'Completed rooms before guests arrived.',confirmed:true},
+      {name:'Cleaning and sanitation',category:'work',explanation:'Cleaned guest rooms.',confirmed:true},
+    ]};
+    const first=await fetch('/api/candidate/work',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    const repeat=await fetch('/api/candidate/work',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+    return {first:first.status,repeat:repeat.status,repeatSaved:(await repeat.json()).saved};
+  });
+  expect(skillSave).toEqual({first:201,repeat:200,repeatSaved:0});
+  await page.reload();
+  await expect(page.getByText('5 of 5 milestones completed')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Power Skills'})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Work Skills'})).toBeVisible();
+  await expect(page.getByText('Completed rooms before guests arrived.')).toBeVisible();
+  await page.locator('.space-skill-group[data-kind="power"]').getByRole('button',{name:'Use in résumé'}).click();
+  await page.locator('.space-skill-group[data-kind="power"]').getByRole('button',{name:'Use in résumé'}).click();
+  await expect(page.getByText('This skill is already in your résumé.')).toBeVisible();
   await expect(page.getByText('Synthetic first résumé')).toBeVisible();
   await page.screenshot({path:'test-results/candidate-dashboard.png',fullPage:true});
   const saved = await page.evaluate(async () => (await (await fetch('/api/candidate/work')).json()).resumes[0] as {id:string;draft:string;title:string;revision:number});

@@ -29,7 +29,7 @@ Production AI-assisted résumé creation and voice are active. The product owner
 | RN6 — Opportunity discovery | Public empty-state browse complete; real listings pending | No verified employer opening has been published; fictional demo is preview-only |
 | RN7 — Candidate connections | Planned | Profiles, matching and introductions are not active |
 
-Candidate email/password authentication and **My Space** are deployed in Production through [PR #29](https://github.com/kendrahartnett/capstone-pondroot/pull/29). A synthetic registration returned HTTP 200; real inbox receipt, verification-link use and recovery still require an owner-controlled acceptance check. See [candidate account operations](docs/CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
+Candidate email/password authentication and **My Space** are deployed in Production through [PR #29](https://github.com/kendrahartnett/capstone-pondroot/pull/29). The product owner confirmed successful email verification in Production on December 2, 2026. Password recovery and an authenticated Production saved-work round trip remain unchecked. See [candidate account operations](docs/CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
 
 ## Privacy, safety and architecture
 
@@ -41,7 +41,7 @@ Next.js 16, React 19, TypeScript, CSS, Zod, `pdf-lib`, Playwright, and axe-core 
 
 The owner-approved fresh 90-output frozen AI evaluation was **deferred, not passed**. Earlier raw model outputs contained unsupported concrete claims; source checks and human review remain important. The independent screen-reader session and five intended-user sessions are prepared but not completed. A live owner journey confirms the reported path, not every possible input or device.
 
-Candidate accounts and cloud save are live, with real-mailbox verification/recovery and an authenticated Production saved-work round trip still pending human acceptance. Production admin/inquiry activation, verified employer inventory, matching, profile sharing, and introductions remain future or gated work. Employment and partner availability are never implied by a demo fixture or a prepared database schema.
+Candidate accounts and cloud save are live; password recovery and an authenticated Production saved-work round trip still need human acceptance. Production admin/inquiry activation, verified employer inventory, matching, profile sharing, and introductions remain future or gated work. Employment and partner availability are never implied by a demo fixture or a prepared database schema.
 
 ## Development
 
