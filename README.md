@@ -12,6 +12,7 @@ Pondroot helps people returning to work describe experience that a conventional 
 - **DiscoverSkills and Claude writing help:** identify Power Skills and Work Skills from the person's own examples, explain why each skill was suggested, ask relevant follow-up questions, and professionally reframe supported experience. The person confirms suggested skills before they transfer to the résumé. The builder can begin with only a few words; unknown facts stay blank. AI can draft supported sections and polish an introduction without inventing employers, duties, dates, credentials, or results.
 - **User-controlled résumé:** edit contact, introduction, skills, experience, education, training, and additional sections; inspect source-linked AI wording; review the whole résumé before using it. A failed AI request keeps the story and editor available with a retry path. Manual completion remains available.
 - **Files and guidance:** live preview, a single-column résumé, browser PDF export, printing, versioned editable local draft download/import, English and Spanish controls, and employment preparation guidance. Print and editable draft saving do not require email. PDF download currently asks for a valid email and separately offers an unchecked impact follow-up choice.
+- **Optional candidate accounts and My Space:** create an email/password account, verify email, and explicitly save résumés and confirmed skills. A personal space shows six practical areas and real progress from saved actions. Candidates can reopen or delete saved work, update account details, recover a password, and delete the account. Guest use remains open.
 - **Rooted Network preparation:** public opportunity browsing shows an honest empty state until real verified openings exist. The partnership/contact pages and reviewed hiring/document guidance are public; contact intake and production admin access remain gated.
 
 Production AI-assisted résumé creation and voice are active. The product owner completed live acceptance testing of the AI résumé builder and DiscoverSkills in an owner-run production journey and reported that they work as intended. That owner session is product acceptance, not the deferred frozen model evaluation or the separate screen-reader and five-person study. See [RN3 status](docs/PHASES.md) and [AI operations](docs/AI_OPERATIONS.md).
@@ -28,7 +29,7 @@ Production AI-assisted résumé creation and voice are active. The product owner
 | RN6 — Opportunity discovery | Public empty-state browse complete; real listings pending | No verified employer opening has been published; fictional demo is preview-only |
 | RN7 — Candidate connections | Planned | Profiles, matching and introductions are not active |
 
-Candidate email/password authentication and **My Space** are in a dedicated production release checkpoint. The implementation adds verified accounts, explicit cloud résumé and confirmed-skill saving, document/learning progress, recovery and deletion; deployment verification is recorded in [candidate accounts](docs/CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
+Candidate email/password authentication and **My Space** are deployed in Production through [PR #29](https://github.com/kendrahartnett/capstone-pondroot/pull/29). A synthetic registration returned HTTP 200; real inbox receipt, verification-link use and recovery still require an owner-controlled acceptance check. See [candidate account operations](docs/CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
 
 ## Privacy, safety and architecture
 
@@ -40,7 +41,7 @@ Next.js 16, React 19, TypeScript, CSS, Zod, `pdf-lib`, Playwright, and axe-core 
 
 The owner-approved fresh 90-output frozen AI evaluation was **deferred, not passed**. Earlier raw model outputs contained unsupported concrete claims; source checks and human review remain important. The independent screen-reader session and five intended-user sessions are prepared but not completed. A live owner journey confirms the reported path, not every possible input or device.
 
-Candidate accounts and cloud save must pass the production email and saved-work checks before being described as live. Production admin/inquiry activation, verified employer inventory, matching, profile sharing, and introductions remain future or gated work. Employment and partner availability are never implied by a demo fixture or a prepared database schema.
+Candidate accounts and cloud save are live, with real-mailbox verification/recovery and an authenticated Production saved-work round trip still pending human acceptance. Production admin/inquiry activation, verified employer inventory, matching, profile sharing, and introductions remain future or gated work. Employment and partner availability are never implied by a demo fixture or a prepared database schema.
 
 ## Development
 
