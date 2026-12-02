@@ -1,5 +1,7 @@
 # Candidate account local review
 
+Historical December 1 preview record. The subsequent production candidate account checkpoint is documented in [CANDIDATE_ACCOUNTS.md](CANDIDATE_ACCOUNTS.md); the preview-only limitations below describe the earlier state.
+
 December 1, 2026. This change adds optional Pondroot-branded account creation and sign-in for job seekers. It is separate from the Clerk administrator workspace. Candidate sessions do not grant administrator access, read RN5 records, save résumé content, or share profiles.
 
 ## Local walkthrough

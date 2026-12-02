@@ -1,5 +1,7 @@
 # Pondroot MVP data contract
 
+December 2 candidate-account checkpoint: the ownership table below predates My Space. With an authenticated candidate session and an explicit Save online action, a validated versioned résumé draft and user-confirmed skills may be stored in the dedicated candidate Neon schema. The dashboard also stores self-reported document status and lesson/resource completion when the person changes those controls; it does not store document answers, numbers or images. Candidate storage is separate from AI counters, impact contacts and RN5 administrator data. See [CANDIDATE_ACCOUNTS.md](CANDIDATE_ACCOUNTS.md) for current controls and verification status.
+
 Contract version 3 — RN5 private partnership foundation. Local editable file format remains version 1. This contract defines guest preparation, optional future authenticated saving and consented employer connections; the RN5 section below is the implementation contract for private partner administration, pending the named owner decisions in `RN5_PLAN.md`.
 
 November 26 direction: initial launch is partnership-ready and works with zero employers. Employer and opportunity records, verification evidence and protected administration are built before public activation. Candidate profiles, matching consent and introduction records below are future architecture, not launch-time sharing. No profile or résumé is automatically published or sent. Publication requires a real verified current opportunity; introductions require a later activation review and separate candidate approval.
