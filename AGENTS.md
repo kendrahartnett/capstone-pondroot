@@ -50,3 +50,6 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+### UI/UX Polish Testing Policy
+
+During UI/UX polish, do not run Playwright, browser automation, automated screenshots, or full regression suites without explicit product owner approval. Use lightweight TypeScript and lint checks, with production builds when necessary. Visual acceptance testing will be performed manually by the product owner. Flag security-sensitive or functional changes that require targeted testing.
