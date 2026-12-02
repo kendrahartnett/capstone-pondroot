@@ -5,3 +5,12 @@
 .review-page{max-width:900px}.review-page .resume-workspace{margin-top:1.5rem}.review-page .preview-pane{max-width:none}.review-page .resume-paper{margin-bottom:1rem}@media(min-width:901px){.resume-page:not(.review-page) .view-switch{display:none}}
 
 .complete-draft{margin-top:2rem}.complete-draft .resume-paper{margin:1rem 0}.complete-draft details{margin:1rem 0}.rewrite-help{margin:.5rem 0 1.5rem}.rewrite-help blockquote{margin:1rem 0;padding-left:1rem;border-left:3px solid var(--lime);overflow-wrap:anywhere}.rewrite-help .tool-panel{padding:1rem;border:1px solid #8ca28f;border-radius:8px}.rewrite-help button{margin:.25rem}.complete-draft h3:focus-visible{outline:3px solid var(--lime);outline-offset:4px}
+.discovered-skills{margin:1.5rem 0;padding:1rem;border:1px solid #6b8b52;border-radius:1rem;background:var(--pond)}
+.skill-groups{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.skill-groups section{padding:1rem;border:1px solid #476451;border-radius:.75rem;background:var(--emerald)}
+.skill-groups section:last-child{border-top:3px solid var(--lime)}
+.skill-groups h5{margin-top:0}
+.skill-groups ul{margin:0;padding-left:1.25rem}
+.skill-groups li+li{margin-top:.75rem}
+.skill-groups li span{display:block;margin-top:.2rem}
+@media (max-width:44rem){.skill-groups{grid-template-columns:1fr}}
