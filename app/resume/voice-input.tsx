@@ -10,12 +10,12 @@ function wav(chunks:Float32Array[]){
 }
 type Session={abort:AbortController;stream?:MediaStream;context?:AudioContext;node?:AudioWorkletNode;timer?:ReturnType<typeof setTimeout>;chunks:Float32Array[]};
 function release(s:Session){clearTimeout(s.timer);s.node?.disconnect();s.stream?.getTracks().forEach(t=>t.stop());void s.context?.close().catch(()=>{});}
-export function VoiceInput({es,onTranscript}:{es:boolean;onTranscript:(text:string)=>void}){
- const [ready,setReady]=useState(false),[state,setState]=useState<'idle'|'starting'|'recording'|'sending'>('idle'),[notice,setNotice]=useState('');
+export function VoiceInput({es,onTranscript,compact=false}:{es:boolean;onTranscript:(text:string)=>void;compact?:boolean}){
+ const [ready,setReady]=useState(false),[checked,setChecked]=useState(false),[state,setState]=useState<'idle'|'starting'|'recording'|'sending'>('idle'),[notice,setNotice]=useState('');
  const active=useRef<Session|null>(null),receive=useRef(onTranscript);
  const t=(en:string,sp:string)=>es?sp:en;
  useEffect(()=>{receive.current=onTranscript;},[onTranscript]);
- useEffect(()=>{const abort=new AbortController();fetch('/api/transcribe',{signal:abort.signal}).then(r=>r.json()).then(d=>setReady(d.available===true&&!!navigator.mediaDevices?.getUserMedia&&!!window.AudioContext)).catch(()=>{});return()=>{abort.abort();const s=active.current;active.current=null;if(s){s.abort.abort();release(s);}};},[]);
+ useEffect(()=>{const abort=new AbortController();fetch('/api/transcribe',{signal:abort.signal}).then(r=>r.json()).then(d=>setReady(d.available===true&&!!navigator.mediaDevices?.getUserMedia&&!!window.AudioContext)).catch(()=>{}).finally(()=>{if(!abort.signal.aborted)setChecked(true);});return()=>{abort.abort();const s=active.current;active.current=null;if(s){s.abort.abort();release(s);}};},[]);
  function cancel(){const s=active.current;active.current=null;if(s){s.abort.abort();release(s);}setState('idle');setNotice(t('Recording canceled.','Grabación cancelada.'));}
  async function finish(s:Session){
   if(active.current!==s)return;release(s);setState('sending');
@@ -39,11 +39,14 @@ export function VoiceInput({es,onTranscript}:{es:boolean;onTranscript:(text:stri
    if(active.current!==s)return;setState('recording');s.timer=setTimeout(()=>void finish(s),30000);
   }catch{if(active.current!==s)return;release(s);active.current=null;setState('idle');setNotice(t('Microphone could not start. Allow microphone access, then try again. You can type.','No se pudo iniciar el micrófono. Permite su uso e inténtalo otra vez. Puedes escribir.'));}
  }
- return <div className="voice-input">
+ return <div className={compact?'voice-input voice-input-compact':'voice-input'}>
+  {compact?<><button type="button" className="voice-record-button" aria-describedby="story-ai-disclosure" disabled={!ready||state==='starting'||state==='sending'} onClick={()=>state==='recording'?void finish(active.current!):void start()}><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5m-4 0h8"/></svg><span>{state==='recording'?t('Stop and transcribe','Detener y transcribir'):state==='starting'?t('Starting…','Iniciando…'):state==='sending'?t('Transcribing…','Transcribiendo…'):t('Speak my answer','Dictar mi respuesta')}</span></button>{state!=='idle'&&<button type="button" className="voice-cancel" onClick={cancel}>{t('Cancel','Cancelar')}</button>}<p role="status" className="voice-status">{state==='recording'?t('Recording. Press “Stop and transcribe” when you finish.','Grabando. Pulsa «Detener y transcribir» cuando termines.'):state==='starting'?t('Allow your microphone…','Permite el micrófono…'):state==='sending'?t('Turning your voice into words…','Convirtiendo tu voz en palabras…'):notice||checked&&!ready?t('Voice is unavailable here. You can type instead.','La voz no está disponible aquí. Puedes escribir.'):t('Press Speak, talk for up to 30 seconds, then stop and review your words.','Pulsa Dictar, habla hasta 30 segundos, detén y revisa tus palabras.')}</p></>:
+  <>
   {ready?<><p>{t('Speak sends audio to Deepgram to make text. No audio is saved by Pondroot. Up to 30 seconds.','Hablar envía audio a Deepgram para crear texto. Pondroot no guarda el audio. Hasta 30 segundos.')}</p>
    <button type="button" disabled={state==='starting'||state==='sending'} onClick={()=>state==='recording'?void finish(active.current!):void start()}>{state==='recording'?t('Stop and use words','Parar y usar palabras'):t('Speak','Hablar')}</button>
    {state!=='idle'&&<button type="button" onClick={cancel}>{t('Cancel','Cancelar')}</button>}
   </>:<p>{t('Voice is unavailable right now. You can type.','La voz no está disponible ahora. Puedes escribir.')}</p>}
   <p role="status">{state==='recording'?t('Listening… Stop when you are done.','Escuchando… Para cuando termines.'):state==='starting'?t('Allow your microphone…','Permite el micrófono…'):state==='sending'?t('Turning your voice into words…','Convirtiendo tu voz en palabras…'):notice}</p>
+  </>}
  </div>;
 }
