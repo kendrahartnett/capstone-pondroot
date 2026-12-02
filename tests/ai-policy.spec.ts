@@ -30,6 +30,12 @@ test('professional qualities are allowed while concrete unsupported claims are w
  expect(passesObviousClaimCheck('Hablo inglés y español','I speak English and Spanish.')).toBe(true);
  expect(passesObviousClaimCheck('Limpieza de habitaciones','Limpié habitaciones.')).toBe(true);
  expect(passesObviousClaimCheck('Cleaning and organizing storage areas','I wiped shelves and swept a storage room.')).toBe(false);
+ expect(passesObviousClaimCheck('Washed dishes in a kitchen','I washed dishes.')).toBe(false);
+ expect(passesObviousClaimCheck('Changed linens and prepared beds','I changed linens.')).toBe(false);
+ expect(passesObviousClaimCheck('Handled routine room upkeep','I cleaned a room once.')).toBe(false);
+ expect(passesObviousClaimCheck('Supported inventory-related tasks','I counted boxes.')).toBe(false);
+ expect(passesObviousClaimCheck('Experienced in housekeeping','I worked in housekeeping.')).toBe(true);
+ expect(passesObviousClaimCheck('Cleaned rooms and handled laundry','I worked in housekeeping.')).toBe(false);
  expect(isAnchoredSuggestion('Reliable worker with experience cleaning rooms','I cleaned rooms.','I cleaned rooms.')).toBe(true);
  expect(isAnchoredSuggestion('Reliable worker with experience cleaning rooms','I cleaned rooms.','I swept floors.')).toBe(false);
 });

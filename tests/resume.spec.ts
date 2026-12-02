@@ -14,6 +14,11 @@ test('manual résumé keeps exact facts and has one clear review route',async({p
  expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
+test('print media contains the résumé text instead of a blank page',async({page})=>{
+ await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Print Person');await page.getByRole('button',{name:'Introduction',exact:true}).click();await page.getByRole('textbox',{name:'Introduction',exact:true}).fill('Dependable worker with room cleaning experience.');await page.getByRole('link',{name:'Review my résumé'}).click();await page.emulateMedia({media:'print'});
+ const printable=page.locator('.print-only');await expect(printable).toBeVisible();await expect(printable).toContainText('Synthetic Print Person');await expect(printable).toContainText('Dependable worker with room cleaning experience.');expect(await printable.evaluate(element=>getComputedStyle(element).visibility)).toBe('visible');
+});
+
 test('story notes stay out of résumé until chosen',async({page})=>{
  await page.goto('/resume/experience');await expect(page.getByRole('button',{name:'Add to my story'})).toBeDisabled();
  await page.getByLabel('Something I did').fill('Private synthetic task note');await page.getByRole('button',{name:'Add to my story'}).click();

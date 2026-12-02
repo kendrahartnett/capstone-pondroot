@@ -1,6 +1,7 @@
 // These checks contain obvious overstatements; they do not prove semantic truth.
 export function passesObviousClaimCheck(text:string,evidence:string){
  const source=evidence.toLowerCase();
+ if(/^\s*i worked in housekeeping[.!]?\s*$/i.test(evidence)&&/\b(?:clean|cleaning|room|maintenance|laundry|restock|suppl(?:y|ies))\b/i.test(text))return false;
  const guarded=/\b(certified|certification|licensed|license|degree|diploma|ged|manager|supervisor|full.time|part.time|currently|completed|fluent|expert|advanced|certificado|certificación|licencia|gerente)\b/gi;
  if([...text.matchAll(guarded)].some(match=>!source.includes(match[0].toLowerCase())))return false;
  for(const term of ['volunteer','employee','contractor','unpaid','paid']){
@@ -30,6 +31,10 @@ export function passesObviousClaimCheck(text:string,evidence:string){
   [/\bindependently|self-directed\b/i,/\bindependently|self-directed\b/i],
   [/\bconversational\b/i,/\bconversational\b/i],
   [/\borganizing\b/i,/\borganiz(?:e|ed|ing|ation)\b/i],
+  [/\bkitchen\b/i,/\bkitchen\b/i],
+  [/\b(?:bed preparation|prepar(?:e|ed|ing) beds?)\b/i,/\b(?:bed preparation|prepar(?:e|ed|ing) beds?)\b/i],
+  [/\broutine\b/i,/\broutine\b/i],
+  [/\binventory-related\b/i,/\binventory\b/i],
  ];
  if(extensions.some(([claim,sourceTerm])=>claim.test(text)&&!sourceTerm.test(evidence)))return false;
  // Language follows explicit request language; translation is not itself fabrication.
