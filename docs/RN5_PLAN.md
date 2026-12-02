@@ -1,5 +1,7 @@
 # RN5 partnership foundation and private admin portal — proposed implementation plan
 
+**Current boundary (December 1):** This is the RN5 planning baseline, not a current RN3 activation decision. Public RN3 AI and voice are now live. RN5 production admin, intake, and real partner activation remain incomplete; see [PHASES.md](PHASES.md).
+
 Planning checkpoint, updated November 29, 2026. Clerk Pro is **APPROVED** for the private admin portal; the owner will arrange its subscription. Candidate-support, general-contact and approved-organization retention policies are also approved. Development uses Clerk development credentials only. The isolated RN5 development database now contains the private schema and restricted roles; see `RN5_DEVELOPMENT.md` for actual verification and remaining gates. No production credentials, production authentication deployment, real partner data, public listing or public AI activation is authorized. RN3 remains paused.
 
 First local implementation stage is recorded in `RN5_DEVELOPMENT.md`. It provides the branded entry and fail-closed dashboard shell; it does not claim completed RN5 workflows or verified live MFA.

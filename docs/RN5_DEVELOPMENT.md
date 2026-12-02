@@ -1,5 +1,7 @@
 # RN5 development status and remaining activation checks
 
+**Current boundary (December 1):** This is historical RN5 development evidence. RN3 public AI and voice were activated later. RN5 production admin/intake remain gated, while public partnership/contact pages are available. See [PHASES.md](PHASES.md) for the current phase table.
+
 November 29, 2026. This is a local implementation checkpoint, not RN5 completion or production release. RN3 public AI remains off. The historical November 28 notes below describe the first local checkpoint; the verified current state is recorded here.
 
 ## November 29 development verification

@@ -1,5 +1,7 @@
 # RN3 human access and comprehension check
 
+**Status (December 1):** The product owner completed live production acceptance of the AI résumé builder and DiscoverSkills in an owner-run production journey. The independent screen-reader session and five intended-user sessions described here have **not** been reported as complete. The old instruction below about a closed public AI gate is historical; use synthetic data and a controlled test environment for these separate sessions even though public RN3 is active. Do not substitute the owner's acceptance result for participant findings.
+
 ## Ready-to-schedule session packet
 
 Run one 30-minute screen-reader session and five separate 25-minute intended-user sessions on the same reviewed build. The facilitator provides a device or accessible link, one synthetic experience card, and a synthetic example of a false AI suggestion. Start with: “We are testing Pondroot, not you. You may stop at any time. Please use the example story rather than your own personal information. We will note task outcomes and problems, not record your voice or save your story.” Ask permission to take de-identified task notes; a decline means no study record. No names, emails, incarceration history, personal résumés, screen recordings, or raw audio belong in the notes.
