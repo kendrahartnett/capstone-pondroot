@@ -1,5 +1,7 @@
 # RN5 demo and production release
 
+**Current boundary (December 1):** This RN5 demo/release guide remains about the private partnership foundation. Public RN3 AI and voice are now active after owner-approved production release; older “RN3 off” statements below are historical. RN5 production admin access and public inquiry intake have not been activated. See [PHASES.md](PHASES.md).
+
 RN5 has two distinct checkpoints. A **Vercel Preview demo** can use Clerk Development and the isolated `pondroot-rn5-dev` Neon project with synthetic records. A **production release** requires Clerk Pro, a separate Clerk Production instance, reviewed production database migrations, and every RN5 acceptance gate. A preview pass does not count as production verification. RN3 public AI stays disabled in both.
 
 ## Demo checkpoint

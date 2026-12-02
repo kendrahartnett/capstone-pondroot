@@ -1,5 +1,7 @@
 # November 30 whole-résumé redesign checkpoint
 
+**Current disposition (December 1):** RN3 is live and complete under the product owner's revised acceptance criteria after PRs #24–#27, culminating in production merge `7d335c0`. The owner reports successful acceptance during a live production journey. The fresh 90-output frozen evaluation was explicitly deferred, not passed; earlier raw-output failures below remain valid historical findings. The independent screen-reader and five-user sessions remain unperformed. The following dated text records earlier pre-activation checkpoints; statements that public AI is off or the redesign is unmerged no longer describe production. See [PHASES.md](PHASES.md) and [AI_OPERATIONS.md](AI_OPERATIONS.md) for current state.
+
 The owner approved replacing mandatory per-suggestion acceptance with one review of the complete résumé. Current implementation evidence and the no-paid-call preview are in [RN3_WHOLE_RESUME_REVIEW.md](RN3_WHOLE_RESUME_REVIEW.md). The schema-v2 prompt and flow have not received live model evaluation. Public AI remains disabled. Earlier results below are historical evidence, not passes for this redesign; their individual-review UI references are superseded.
 
 # RN3 review

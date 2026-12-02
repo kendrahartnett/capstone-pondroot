@@ -1,5 +1,7 @@
 # RN3 complete résumé review — November 30, 2026
 
+**Historical review checkpoint.** The redesign was subsequently merged and public RN3 activated; the final builder recovery reached production in PR #27 (`7d335c0`). The owner's live acceptance is recorded in [PHASES.md](PHASES.md). The frozen evaluation remains owner-deferred and the independent access/user sessions remain pending. The original branch/status statement below describes November 30 only.
+
 Status: implemented for owner review on `codex/rn3-whole-resume-review`, based on merged `origin/main` c88bfd0. Uncommitted and unpushed. Public AI remains disabled. No paid calls or production changes.
 
 ## Delivered behavior

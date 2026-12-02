@@ -1,5 +1,7 @@
 # Local development
 
+**Production status (December 1):** RN3 AI-assisted résumé writing and Deepgram voice are active at [Pondroot](https://capstone-pondroot.vercel.app/) after merge `7d335c0`; the owner reports successful live acceptance. This guide's original local setup and test instructions remain useful, but references below to AI as a later preview are historical. Candidate authentication remains local-only; RN5 production admin/intake and real RN6 opportunities are gated. See [PHASES.md](PHASES.md).
+
 Development uses Node 24.18.0 and npm 11.16.0 with dependencies recorded in package.json and package-lock.json. Run `npm ci` to reproduce the installation. Manual résumé and file features need no service credentials; optional impact consent needs private Neon configuration.
 
 - `npm run dev`: preview at http://127.0.0.1:3000.

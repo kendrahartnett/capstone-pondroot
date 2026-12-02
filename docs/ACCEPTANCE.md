@@ -1,5 +1,9 @@
 # Pondroot acceptance and evidence baseline
 
+## Current evidence status — December 1, 2026
+
+The tables below are the original acceptance baseline; their blanket “planned/not passed” wording is historical. RN1, RN2 and RN4 approved scopes are implemented and live. RN3 is complete under the product owner's revised acceptance criteria: public AI/voice are active, a short story reaches the builder even when generation fails, final local and synthetic production checks passed, and the owner reports successful acceptance during a live production journey. See [PHASES.md](PHASES.md) for the phase-by-phase evidence and PRs. This owner acceptance is not the independent screen-reader or five intended-user study, which remain pending. The fresh 90-output frozen model evaluation is intentionally deferred by the owner, **not passed**; earlier raw-model factual failures remain evidence. RN5 production admin/intake, real RN6 listings and RN7 connections remain gated. Do not interpret a live feature as proof of every unrun acceptance case.
+
 These requirements are planned, not passed. Use synthetic fixtures and sanitized public evidence. Read BUILD_BRIEF.md for approved behavior. A component, screenshot or valid model JSON alone does not establish the user outcome.
 
 ## Stories and outcomes
