@@ -11,7 +11,7 @@ test('manual résumé keeps exact facts and has one clear review route',async({p
  await page.getByRole('link',{name:'Continue to files and next steps'}).click();await expect(page.getByRole('button',{name:'Download PDF'})).toBeVisible();await expect(page.getByRole('button',{name:'Print résumé'})).toBeVisible();await expect(page.getByRole('button',{name:'Prepare PDF'})).toHaveCount(0);
  await page.getByRole('link',{name:'Your Résumé'}).click();await page.getByRole('button',{name:'Experience',exact:true}).click();await expect(page.getByLabel('Role or work',{exact:true})).toHaveValue('Housekeeping');
  await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'What You Need to Get Hired'}).click();await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'My résumé'}).click();await page.getByRole('link',{name:'Write it myself'}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Élodie Sample');
- expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await expect.poll(()=>page.evaluate(()=>localStorage.length)).toBeGreaterThan(0);expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
 
 test('print media contains the résumé text instead of a blank page',async({page})=>{

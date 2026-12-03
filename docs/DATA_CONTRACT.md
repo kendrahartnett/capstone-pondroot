@@ -12,8 +12,8 @@ RN2 implementation: optional impact consent uses isolated Neon table `pondroot_i
 
 | Data group | Authority and lifetime | May leave the browser |
 | --- | --- | --- |
-| Active résumé, source facts and review state | User-controlled browser memory; deliberate local file or explicitly chosen owner scoped cloud save | Chosen current content in local PDF/print/draft; exact selected source facts to AI after consent |
-| Contact details | User-entered browser memory and chosen local output | Excluded from normal AI, operational counters and analytics |
+| Active résumé, source facts and review state | User-controlled browser memory and versioned browser-local autosave; deliberate local file or explicitly chosen owner scoped cloud save | Chosen current content in local PDF/print/draft; exact selected source facts to AI after consent |
+| Contact details | User-entered browser memory, versioned browser-local autosave, and chosen local output | Excluded from normal AI, operational counters and analytics |
 | Pending/rejected suggestions, private reflection notes and processing state | Browser memory only; not copied automatically into résumé or draft | Only the exact user-reviewed selected facts cross the AI boundary; no automatic note sharing |
 | Document answers and session progress | Browser memory; cleared with session | No draft, AI, operational-record or analytics payload |
 | Reviewed lessons/resources/rules/videos | Versioned editorial content with reviewer/source/review and expiry metadata | Reviewed destinations or click-to-load video only as specified |

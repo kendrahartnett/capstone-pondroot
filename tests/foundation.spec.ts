@@ -21,7 +21,9 @@ test('accessible home, keyboard skip and responsive surfaces',async({page})=>{
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
  await page.getByText('Will my work be saved?',{exact:true}).click();
- await expect(page.getByText('Your work stays in this tab. Closing or refreshing it can lose your work. Use Save editable draft in the résumé tools.')).toBeVisible();
+ await expect(page.getByText('Rooted Network is where reviewed job opportunities will appear when they are verified.',{exact:false})).toBeVisible();
+ await expect(page.getByText('Pondroot helps you prepare. It is not a job board',{exact:false})).toBeVisible();
+ await expect(page.getByText('Your unfinished résumé is kept in this browser until you clear it.')).toBeVisible();
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });
