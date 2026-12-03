@@ -1,4 +1,5 @@
-// These checks contain obvious overstatements; they do not prove semantic truth.
+// These rules are tuned to observed outputs. Extend them only with evaluation evidence.
+// They catch some obvious overstatements; they do not prove semantic truth.
 export function passesObviousClaimCheck(text:string,evidence:string){
  const source=evidence.toLowerCase();
  if(/^\s*i worked in housekeeping[.!]?\s*$/i.test(evidence)&&/\b(?:clean|cleaning|room|maintenance|laundry|restock|suppl(?:y|ies))\b/i.test(text))return false;
