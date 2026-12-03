@@ -1,6 +1,7 @@
 import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
+import { readBodyWithLimit } from '../../../lib/http-body';
 
 export const runtime = 'nodejs';
 const consent = z.strictObject({
@@ -34,26 +35,10 @@ export async function POST(request: Request) {
   )
     return response({ error: 'Follow-up is unavailable. You can download without it.' }, 503);
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return response({ error: 'Missing choice.' }, 400);
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > 2048) {
-        await reader.cancel();
-        return response({ error: 'Request too large.' }, 413);
-      }
-      chunks.push(value);
-    }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.length;
-    }
+    if (!request.body) return response({ error: 'Missing choice.' }, 400);
+    const body = await readBodyWithLimit(request, 2048);
+    if (!body.ok) return response({ error: 'Request too large.' }, 413);
+    const bytes = body.bytes;
     const parsed = consent.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
     if (!parsed.success) return response({ error: 'Check your email and permission.' }, 400);
     const sql = neon(process.env.IMPACT_DATABASE_URL);

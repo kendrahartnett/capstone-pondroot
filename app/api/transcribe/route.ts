@@ -1,6 +1,7 @@
 import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import { clientHash } from '../../../lib/client-hash';
+import { readBodyWithLimit } from '../../../lib/http-body';
 export const runtime = 'nodejs';
 const reply = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
@@ -25,21 +26,11 @@ export async function POST(request: Request) {
     return reply({ error: 'request' }, 400);
   if (request.headers.get('content-type') !== 'audio/wav') return reply({ error: 'format' }, 415);
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return reply({ error: 'audio' }, 400);
-    const parts: Uint8Array[] = [];
-    let size = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > 960044) {
-        await reader.cancel();
-        return reply({ error: 'length' }, 413);
-      }
-      parts.push(value);
-    }
-    const bytes = Buffer.concat(parts);
+    if (!request.body) return reply({ error: 'audio' }, 400);
+    const body = await readBodyWithLimit(request, 960044);
+    if (!body.ok) return reply({ error: 'length' }, 413);
+    const bytes = Buffer.from(body.bytes);
+    const size = bytes.length;
     if (bytes.length < 44) return reply({ error: 'audio' }, 400);
     // Canonical PCM16 mono 16kHz WAV only: server verifies actual duration before paying.
     if (

@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
 import { passesObviousClaimCheck } from './policy';
 import { clientHash } from '../../../lib/client-hash';
+import { readBodyWithLimit } from '../../../lib/http-body';
 import {
   AI_EFFORT,
   AI_MAX_OUTPUT_TOKENS,
@@ -56,26 +57,10 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return respond({ error: 'Use JSON.' }, 415);
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return respond({ error: 'Missing story.' }, 400);
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > 16000) {
-        await reader.cancel();
-        return respond({ error: 'Choose less text.' }, 413);
-      }
-      chunks.push(value);
-    }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.length;
-    }
+    if (!request.body) return respond({ error: 'Missing story.' }, 400);
+    const body = await readBodyWithLimit(request, 16000);
+    if (!body.ok) return respond({ error: 'Choose less text.' }, 413);
+    const bytes = body.bytes;
     const parsed = requestSchema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
     if (!parsed.success) return respond({ error: 'Check the selected examples.' }, 400);
     const facts = parsed.data.selectedFacts;

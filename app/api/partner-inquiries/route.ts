@@ -3,6 +3,7 @@ import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
 import { inquiryIntakeConfigured } from '../../../lib/rn5-release';
 import { clientHash, verifyTurnstile } from '../../../lib/inquiry-abuse';
+import { readBodyWithLimit } from '../../../lib/http-body';
 
 export const runtime = 'nodejs';
 const requestSchema = z.strictObject({
@@ -29,26 +30,10 @@ export async function POST(request: Request) {
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return reply(415, { error: 'Use JSON.' });
   try {
-    const reader = request.body?.getReader();
-    if (!reader) return reply(400, { error: 'Missing inquiry.' });
-    const chunks: Uint8Array[] = [];
-    let size = 0;
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      size += value.length;
-      if (size > 4096) {
-        await reader.cancel();
-        return reply(413, { error: 'Request too large.' });
-      }
-      chunks.push(value);
-    }
-    const bytes = new Uint8Array(size);
-    let offset = 0;
-    for (const chunk of chunks) {
-      bytes.set(chunk, offset);
-      offset += chunk.length;
-    }
+    if (!request.body) return reply(400, { error: 'Missing inquiry.' });
+    const body = await readBodyWithLimit(request, 4096);
+    if (!body.ok) return reply(413, { error: 'Request too large.' });
+    const bytes = body.bytes;
     const parsed = requestSchema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
     if (!parsed.success) return reply(400, { error: 'Check the form fields.' });
     const data = parsed.data;
