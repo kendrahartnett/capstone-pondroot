@@ -16,7 +16,7 @@ test('language toggle, account entry and help card remain usable',async({page})=
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
 });
 
-test('Skills Discovery explains PowerSkills and support card has no unreviewed destination',async({page})=>{
+test('Skills Discovery and separate support app placeholder stay clearly labeled',async({page})=>{
  await page.goto('/resume/start');
  await expect(page.getByText('Skills Discovery')).toBeVisible();
  await expect(page.getByText(/PowerSkills are ways you work with people/)).toBeVisible();
@@ -27,8 +27,10 @@ test('Skills Discovery explains PowerSkills and support card has no unreviewed d
  await page.goto('/learn');
  const card=page.locator('.caseworker-card');
  await expect(card.getByRole('heading',{name:'Virtual Caseworker'})).toBeVisible();
+ await expect(card.getByText('Need more help? Find more support here.')).toBeVisible();
  await expect(card.getByText('Link coming soon')).toBeVisible();
  await expect(card.locator('a')).toHaveCount(0);
+ await expect(card).toContainText('Pondroot does not send your résumé or account information');
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
 });
 
