@@ -4,46 +4,22 @@
 
 **A trusted bridge between overlooked talent and real employment opportunities.** [Open the live application](https://capstone-pondroot.vercel.app/).
 
-Pondroot helps people returning to work describe experience that a conventional résumé may overlook, recognize transferable skills, and prepare for applications. It is designed first for justice-impacted adults and is available to anyone with limited work history or unfamiliarity with résumé and online hiring tools. A résumé is preparation for a future, permission-based connection with a verified employer; Pondroot does not promise a job, interview, partner, or opening.
+## What it does
 
-## What is live
+- Helps you describe work, learning, and everyday experience in your own words, by typing or speaking.
+- Suggests Power Skills and Work Skills, explains each suggestion, and lets you choose what to keep.
+- Helps write a truthful, professional résumé you can edit, review, print, or download as a PDF.
+- Lets you keep an editable draft in your browser or download a copy. An optional account lets you choose what to save online.
+- Explains job applications, work documents, and interview preparation in English and Spanish.
+- Shows an honest empty state in Rooted Network until real openings have been reviewed. Pondroot does not promise a job or interview.
 
-- **Guest-first résumé journey:** start without an account or incarceration disclosure. Type a story or use voice-to-text, review the transcript, and carry the story into the builder without reentering it.
-- **DiscoverSkills and Claude writing help:** identify Power Skills and Work Skills from the person's own examples, explain why each skill was suggested, ask relevant follow-up questions, and professionally reframe supported experience. The person confirms suggested skills before they transfer to the résumé. The builder can begin with only a few words; unknown facts stay blank. AI can draft supported sections and polish an introduction without inventing employers, duties, dates, credentials, or results.
-- **User-controlled résumé:** edit contact, introduction, skills, experience, education, training, and additional sections; inspect source-linked AI wording; review the whole résumé before using it. A failed AI request keeps the story and editor available with a retry path. Manual completion remains available.
-- **Files and guidance:** live preview, a single-column résumé, browser PDF export, printing, versioned editable local draft download/import, English and Spanish controls, and employment preparation guidance. Print and editable draft saving do not require email. PDF download currently asks for a valid email and separately offers an unchecked impact follow-up choice.
-- **Optional candidate accounts and My Space:** create an email/password account, verify email, and explicitly save résumés and confirmed skills. A personal space shows six practical areas and real progress from saved actions. Candidates can reopen or delete saved work, update account details, recover a password, and delete the account. Guest use remains open.
-- **Rooted Network preparation:** public opportunity browsing shows an honest empty state until real verified openings exist. The partnership/contact pages and reviewed hiring/document guidance are public; contact intake and production admin access remain gated.
+**Who it's for:** People returning to work, especially justice-impacted adults, and anyone with limited work history or unfamiliarity with résumé and online hiring tools. No account is needed to begin.
 
-Production AI-assisted résumé creation and voice are active. The product owner completed live acceptance testing of the AI résumé builder and DiscoverSkills in an owner-run production journey and reported that they work as intended. That owner session is product acceptance, not the deferred frozen model evaluation or the separate screen-reader and five-person study. See [RN3 status](docs/PHASES.md) and [AI operations](docs/AI_OPERATIONS.md).
+## Try it
 
-## Phase status
+[Open Pondroot](https://capstone-pondroot.vercel.app/) and start with your strengths or write your résumé directly.
 
-| Phase | Current state | Production boundary |
-| --- | --- | --- |
-| RN1 — Stillwater design | Complete | Home, navigation, responsive layout and bilingual interface live |
-| RN2 — Résumé files | Complete | Manual editing, local drafts, PDF and print live |
-| RN3 — AI and DiscoverSkills | **Complete under revised owner-approved criteria** | Public AI and voice live; extended frozen evaluation intentionally deferred, independent accessibility and five-user sessions pending |
-| RN4 — Employment preparation | Complete for approved content | Bilingual application, ATS, document and written-interview guidance live; external resources remain subject to review |
-| RN5 — Partnership foundation | Development/preview foundation; production activation incomplete | Protected admin and private records have development evidence; production admin and public inquiry intake remain off |
-| RN6 — Opportunity discovery | Public empty-state browse complete; real listings pending | No verified employer opening has been published; fictional demo is preview-only |
-| RN7 — Candidate connections | Planned | Profiles, matching and introductions are not active |
-
-Candidate email/password authentication and **My Space** are deployed in Production through [PR #29](https://github.com/kendrahartnett/capstone-pondroot/pull/29). The product owner confirmed successful email verification in Production on December 2, 2026. Password recovery and an authenticated Production saved-work round trip remain unchecked. See [candidate account operations](docs/CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
-
-## Privacy, safety and architecture
-
-Guest résumé state stays in browser memory unless the person deliberately saves a local draft. PDF and print are generated in the browser; neither uploads a résumé. The AI route is server-only and receives selected story facts, excluding normal contact fields, résumé files, and the full draft. Voice transcription uses a separate server route and requires transcript review. Source IDs and response shape are checked; the user remains responsible for accepting truthful wording. Clearing work invalidates late operations.
-
-Next.js 16, React 19, TypeScript, CSS, Zod, `pdf-lib`, Playwright, and axe-core support the app. Claude Sonnet provides résumé wording; Deepgram provides transcription. A restricted Neon role stores only AI/voice reservation metadata, separate from résumé and consented impact-contact storage. Atomic limits are three reservations per minute, 20 per UTC day and $0.05 reserved per request, with a $1 daily ceiling. Sensitive routes require server checks and same-origin requests. Production feature switches provide immediate AI/voice rollback. See [data contract](docs/DATA_CONTRACT.md), [acceptance evidence](docs/ACCEPTANCE.md), and [AI operations](docs/AI_OPERATIONS.md).
-
-## Known limits and next work
-
-The owner-approved fresh 90-output frozen AI evaluation was **deferred, not passed**. Earlier raw model outputs contained unsupported concrete claims; source checks and human review remain important. The independent screen-reader session and five intended-user sessions are prepared but not completed. A live owner journey confirms the reported path, not every possible input or device.
-
-Candidate accounts and cloud save are live; password recovery and an authenticated Production saved-work round trip still need human acceptance. Production admin/inquiry activation, verified employer inventory, matching, profile sharing, and introductions remain future or gated work. Employment and partner availability are never implied by a demo fixture or a prepared database schema.
-
-## Development
+## Run it locally
 
 Use Node.js 24.18.0 and npm 11.16.0. Run `npm ci`, `npx playwright install chromium`, then `npm run dev`. Core guest résumé and file tools need no service credentials. Optional integrations use private variables described in [.env.example](.env.example); never commit a real `.env` file.
 
@@ -54,4 +30,35 @@ npm test
 npm run build
 ```
 
-Read [AGENTS.md](AGENTS.md), [build brief](docs/BUILD_BRIEF.md), [screen flow](docs/SCREEN_FLOW.md), [phase record](docs/PHASES.md), and [development guide](docs/DEVELOPMENT.md) before changing a phase. Use synthetic examples in public tests and documentation. Historical phase reviews remain preserved as evidence of what was known at each checkpoint.
+[![Pondroot homepage](docs/images/home.png)](https://capstone-pondroot.vercel.app/)
+
+The image was captured from the local development homepage with `node scripts/capture-home.mjs` at desktop width.
+
+**TODO:** Add a short demo GIF after owner review of its content and privacy.
+
+## Why Pondroot exists
+
+People returning to work may have useful experience that a conventional résumé misses. Gaps in paid work, unfamiliar application tools, and uncertainty about how to describe practical responsibilities can hide what a person can do. Pondroot helps people turn that experience into recognized skills, prepare for applications, and take informed next steps toward employment. A résumé is one part of that journey, not the endpoint.
+
+The intended connection is between a person seeking work and a real employer willing to consider their skills. Job seekers choose what they share. Employers should see a clearer, permission-based account of confirmed skills. Pondroot will not present employers, partnerships, or openings as available before they are verified.
+
+## Features and technology
+
+| Experience available today | How it works |
+| --- | --- |
+| Strengths discovery | People type or speak naturally. DiscoverSkills suggests Power Skills and Work Skills with explanations; the person confirms what fits. |
+| Résumé creation | A guided editor combines the person's words with optional Claude Sonnet writing help. AI suggestions are linked to supplied facts, and the person reviews and edits the result. |
+| Practical files | A live preview, print view, browser-generated PDF, and editable draft download support real applications. Guest work is kept in this browser until cleared, with a choice to restore it on return. |
+| Preparation | English and Spanish guidance covers online applications, résumé wording, work documents, and written interview practice. |
+| Optional account | Better Auth supports candidate accounts and explicit online saving in a personal dashboard. Guest exploration remains open. |
+| Opportunity discovery | Rooted Network has a public, honest empty state while verified opportunities are being prepared. |
+
+Pondroot is built with **Next.js 16, React 19, TypeScript, CSS, Zod, and pdf-lib**. **Claude Sonnet** supports résumé wording, **Deepgram** supports voice transcription, and **Neon Postgres** supports restricted server-side operations and explicit candidate saving. Candidate accounts use **Better Auth**; the separate administrator foundation uses **Clerk** and remains gated. Tests use **Playwright** and **axe-core**. AI and voice run through server routes with privacy checks, rate limits, and budget controls; neither a normal résumé file nor contact fields are sent in a standard AI writing request.
+
+## Release direction
+
+The first release is intended to help people **prepare and connect**: discover strengths, confirm facts, build a truthful résumé, learn about hiring, and choose whether to save their work. A small Rooted Network pilot with verified partners, profile-sharing consent, and user-approved introductions is the next connection milestone. Those partner and introduction capabilities are **not live**, and résumé completion is not treated as an employment outcome.
+
+Pondroot was founded, authored, and created by its product owner as a capstone project for the **Next Chapter AI Augmented Builders Apprenticeship**.
+
+For detailed phase status, privacy and security architecture, known limits, and project documents, see the [roadmap and project details](docs/ROADMAP.md).

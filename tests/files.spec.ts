@@ -16,13 +16,13 @@ test('draft validates sparse, accented and hostile file cases',()=>{
  const forged=JSON.parse(serializeDraft(withEvidence));forged.resume.skills[0].sourceRefs[0].factId='missing';expect(()=>parseDraft(JSON.stringify(forged))).toThrow();
 });
 
-test('save, cancel replacement, clear and reopen without hidden storage',async({page})=>{
+test('save, cancel replacement, clear and reopen with browser autosave',async({page})=>{
  await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Élodie Sample');await page.getByText('Save or open a draft',{exact:true}).click();
  const event=page.waitForEvent('download');await page.getByRole('button',{name:'Save editable draft'}).click();const file=await event;const raw=await readFile((await file.path())!,'utf8');expect(parseDraft(raw).contact.displayName).toBe('Élodie Sample');
  const input=page.getByLabel('Open an editable draft');await input.setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});await expect(page.getByText('This file could not be opened.',{exact:false})).toBeVisible();
  await input.setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(raw)});await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Élodie Sample');
  await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');
- await input.setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(raw)});await page.getByRole('button',{name:'Replace current work'}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Élodie Sample');expect(await page.evaluate(()=>localStorage.length+sessionStorage.length)).toBe(0);
+ await input.setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(raw)});await page.getByRole('button',{name:'Replace current work'}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Élodie Sample');await expect.poll(()=>page.evaluate(()=>localStorage.length)).toBeGreaterThan(0);
 });
 
 test('review has only Print and Download, with email only for download',async({page},info)=>{

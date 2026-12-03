@@ -28,3 +28,5 @@
 .skill-groups li+li{margin-top:.75rem}
 .skill-groups li span{display:block;margin-top:.2rem}
 @media (max-width:44rem){.skill-groups{grid-template-columns:1fr}}
+.quick-save{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin:.25rem 0 1rem}.resume-page .quick-save button{background:transparent;color:var(--lime);border-color:var(--lime);font-size:.88rem;padding:.4rem .7rem}.quick-save span{font-size:.85rem}
+@media(min-width:901px){.editor-page .editor-finish{width:calc(50% - 1rem);margin-left:auto;justify-content:flex-start}}
