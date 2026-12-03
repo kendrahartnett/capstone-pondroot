@@ -48,7 +48,7 @@ The intended connection is between a person seeking work and a real employer wil
 | --- | --- |
 | Strengths discovery | People type or speak naturally. DiscoverSkills suggests Power Skills and Work Skills with explanations; the person confirms what fits. |
 | Résumé creation | A guided editor combines the person's words with optional Claude Sonnet writing help. AI suggestions are linked to supplied facts, and the person reviews and edits the result. |
-| Practical files | A live preview, print view, browser-generated PDF, and editable draft download support real applications. Guest work is kept in this browser until cleared, with a choice to restore it on return. |
+| Practical files | A live preview, print view, browser-generated PDF, and editable draft download support real applications. Guest work is kept in this browser for up to 24 hours unless cleared, with a choice to restore it on return. |
 | Preparation | English and Spanish guidance covers online applications, résumé wording, work documents, and written interview practice. |
 | Optional account | Better Auth supports candidate accounts and explicit online saving in a personal dashboard. Guest exploration remains open. |
 | Opportunity discovery | Rooted Network has a public, honest empty state while verified opportunities are being prepared. |
