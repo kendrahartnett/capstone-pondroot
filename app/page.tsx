@@ -8,7 +8,6 @@ export default function Home() {
  const t=(en:string,sp:string)=>es?sp:en;
  return <main id="main" tabIndex={-1}>
  <section className="hero rooted-hero" aria-labelledby="welcome"><div className="hero-copy">
- <p className="eyebrow" lang="en">Rooted Network</p>
  <h1 id="welcome">{t('Your experience matters.','Tu experiencia cuenta.')}</h1>
  <p className="intro">{t('Show employers what you can do.','Muestra lo que sabes hacer.')}</p>
  <AnimatedLink href="/resume/start">{draft.contentRevision?t('Continue my résumé','Seguir con mi currículum'):t('Find my strengths','Descubrir mis habilidades')}</AnimatedLink>
