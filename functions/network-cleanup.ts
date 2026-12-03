@@ -1,7 +1,9 @@
 import {Pool} from 'pg';
 import {attachDatabasePool} from '@neon/functions';
 
-const pool=new Pool({connectionString:process.env.DATABASE_URL,max:1});
+// Use the dedicated cleanup login rather than Neon's injected owner connection.
+if(!process.env.NETWORK_CLEANUP_DATABASE_URL)throw new Error('Network cleanup database is not configured');
+const pool=new Pool({connectionString:process.env.NETWORK_CLEANUP_DATABASE_URL,max:1});
 attachDatabasePool(pool);
 const handler={
  async fetch(request:Request){

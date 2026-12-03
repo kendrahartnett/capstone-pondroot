@@ -31,6 +31,8 @@ BEGIN
 END $fn$;
 
 REVOKE ALL ON TABLE pondroot_network.inquiry_windows FROM PUBLIC;
+-- Explicitly remove grants inherited from schema-owner default privileges.
+REVOKE ALL ON TABLE pondroot_network.inquiry_windows FROM pondroot_network_intake,pondroot_network_app,pondroot_network_cleanup;
 REVOKE ALL ON FUNCTION pondroot_network.throttle_inquiry(text,text) FROM PUBLIC;
 REVOKE ALL ON FUNCTION pondroot_network.cleanup_inquiry_windows() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION pondroot_network.throttle_inquiry(text,text) TO pondroot_network_intake;

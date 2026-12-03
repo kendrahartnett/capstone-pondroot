@@ -36,5 +36,7 @@ BEGIN
 END $fn$;
 
 REVOKE ALL ON TABLE pondroot_ai.client_windows FROM PUBLIC;
+-- Production default privileges may grant SELECT to the runtime role on new tables.
+REVOKE ALL ON TABLE pondroot_ai.client_windows FROM pondroot_ai_app;
 REVOKE ALL ON FUNCTION pondroot_ai.reserve_client(uuid,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION pondroot_ai.reserve_client(uuid,text) TO pondroot_ai_app;
