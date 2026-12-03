@@ -2,6 +2,7 @@ import 'server-only';
 import {neon} from '@neondatabase/serverless';
 import {z} from 'zod';
 import {passesObviousClaimCheck} from './policy';
+import {clientHash} from '../../../lib/client-hash';
 import {AI_EFFORT,AI_MAX_OUTPUT_TOKENS,AI_MODEL,AI_SYSTEM_PROMPT,aiDraftProviderSchema,aiDraftSchema,draftWordings,validateDraftSources} from '../../resume/ai-draft';
 
 export const runtime='nodejs';
@@ -27,8 +28,12 @@ export async function POST(request:Request){
   if([...facts.map(f=>f.text),parsed.data.rewrite?.text??''].some(text=>/[^\s@]+@[^\s@]+\.[^\s@]+|\+?\d[\d\s().-]{7,}\d/.test(text)))return respond({error:'Remove email addresses and phone numbers from the selected story.'},400);
   const messages=[{role:'user',content:JSON.stringify({task:parsed.data.task,language:parsed.data.language,selectedFacts:facts,...(parsed.data.rewrite?{rewrite:parsed.data.rewrite}:{})})}];
   const headers={'Authorization':`Bearer ${process.env.ANTHROPIC_API_KEY}`,'anthropic-version':'2026-10-21','content-type':'application/json'};
-  const sql=neon(process.env.AI_DATABASE_URL!);const reserved=await sql`SELECT pondroot_ai.reserve(${parsed.data.requestId}::uuid) AS allowed`;
-  if(reserved[0]?.allowed!==true)return respond({error:'Writing help has reached its limit. Continue by hand.'},429);
+  const sql=neon(process.env.AI_DATABASE_URL!);
+  const hash=clientHash(request);
+  const reservation=hash
+    ? (await sql`SELECT pondroot_ai.reserve_client(${parsed.data.requestId}::uuid,${hash}) AS result`)[0]?.result
+    : (await sql`SELECT pondroot_ai.reserve(${parsed.data.requestId}::uuid) AS allowed`)[0]?.allowed===true?'ok':'global_limit';
+  if(reservation!=='ok')return respond({error:reservation==='client_limit'?'You have used your writing help for now. You can keep working by hand, or try again in about an hour.':'Writing help has reached its daily limit. You can keep working by hand, and it will be available again tomorrow.',reason:reservation==='client_limit'?'client_limit':'global_limit'},429);
   const outputConfig={effort:AI_EFFORT,format:{type:'json_schema' as const,schema:outputSchema}};
   const count=await fetch('https://api.anthropic.com/v1/messages/count_tokens',{method:'POST',headers,body:JSON.stringify({model:AI_MODEL,system:AI_SYSTEM_PROMPT,messages,output_config:outputConfig}),signal:AbortSignal.timeout(10000),cache:'no-store'});
   if(!count.ok){console.error('[Pondroot AI] token count failed',count.status);return respond({error:'Writing help is unavailable. Continue by hand.'},503);}

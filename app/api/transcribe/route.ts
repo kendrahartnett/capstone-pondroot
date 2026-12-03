@@ -1,5 +1,6 @@
 import 'server-only';
 import {neon} from '@neondatabase/serverless';
+import {clientHash} from '../../../lib/client-hash';
 export const runtime='nodejs';
 const reply=(body:unknown,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const available=()=>process.env.PONDROOT_VOICE_ENABLED==='true'&&!!process.env.DEEPGRAM_API_KEY&&!!process.env.AI_DATABASE_URL;
@@ -20,8 +21,11 @@ export async function POST(request:Request){
   let peak=0;for(let i=44;i<size;i+=2)peak=Math.max(peak,Math.abs(bytes.readInt16LE(i)));
   if(peak<100)return reply({transcript:''});
   const sql=neon(process.env.AI_DATABASE_URL!);
-  const rows=await sql`SELECT pondroot_ai.reserve(${id}::uuid) AS allowed`;
-  if(rows[0]?.allowed!==true)return reply({error:'limit'},429);
+  const hash=clientHash(request);
+  const reservation=hash
+    ? (await sql`SELECT pondroot_ai.reserve_client(${id}::uuid,${hash}) AS result`)[0]?.result
+    : (await sql`SELECT pondroot_ai.reserve(${id}::uuid) AS allowed`)[0]?.allowed===true?'ok':'global_limit';
+  if(reservation!=='ok')return reply({error:'limit',reason:reservation==='client_limit'?'client_limit':'global_limit'},429);
   const result=await fetch(`https://api.deepgram.com/v1/listen?model=nova-3&language=${language}&smart_format=true&mip_opt_out=true`,{method:'POST',headers:{Authorization:`Token ${process.env.DEEPGRAM_API_KEY}`,'Content-Type':'audio/wav'},body:bytes,cache:'no-store',signal:AbortSignal.any([request.signal,AbortSignal.timeout(25000)])});
   if(!result.ok){console.error('[Pondroot voice] transcription failed',result.status);return reply({error:'unavailable'},503);}
   const data=await result.json();const transcript=data?.results?.channels?.[0]?.alternatives?.[0]?.transcript;
