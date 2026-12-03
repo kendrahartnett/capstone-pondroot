@@ -1,6 +1,6 @@
 # Contact intake release
 
-December 1, 2026. This package makes the general Contact Us flow ready for a reviewed production deployment. It does not deploy or activate production.
+December 3, 2026 update: the product owner designated the `capstone-pondroot` Neon production branch for AI and network operations while retaining the separate candidate accounts project. The network schema and notification migration have been applied there, and an hourly restricted network cleanup trigger has been configured. Vercel's production intake and notification connections and a successful scheduled invocation still require verification; this database preparation does not activate public intake.
 
 Pondroot is a trusted bridge between overlooked talent and real employment opportunities. Contact and support tools help a person prepare and reach the Pondroot team; they do not promise an employer, introduction, opening, or employment outcome. No visitor message or reply address is sent to Resend. The notification contains only the category, opaque inquiry reference, receipt time, reply-requested flag and protected Admin Portal link.
 
@@ -16,13 +16,13 @@ Pondroot is a trusted bridge between overlooked talent and real employment oppor
 
 Set these as protected Production values without copying them into Git or chat:
 
-- `NETWORK_INTAKE_DATABASE_URL`: login role inheriting only `pondroot_network_intake`.
-- `NETWORK_NOTIFICATION_DATABASE_URL`: separate login role inheriting only `pondroot_network_notification`.
+- `NETWORK_INTAKE_DATABASE_URL`: central production project's `pondroot_network_intake_login`, inheriting only `pondroot_network_intake`.
+- `NETWORK_NOTIFICATION_DATABASE_URL`: central production project's `pondroot_network_notification_login`, inheriting only `pondroot_network_notification`.
 - `RESEND_API_KEY`, `CONTACT_FROM_EMAIL`, and `CONTACT_TO_EMAIL`.
 - `CRON_SECRET`: a random production secret used by Vercel Cron.
 - `PONDROOT_CONTACT_INQUIRY_ENABLED=true` and `PONDROOT_INTAKE_PRODUCTION_ENABLED=true` only after every check below passes.
 
-Apply `db/network-contact-notifications.sql` as the identified production database owner after the base RN5 schema. Deploy the bundled `functions/network-cleanup.ts` as a branch-local Neon Function and attach an enabled hourly UTC trigger. Observe a successful invocation and confirm `cleanup_health.last_success` advances before enabling intake.
+The contact notification and inquiry rate-limit migrations have been applied to the central production project. The branch-local `networkcleanup` Neon Function has a dedicated `NETWORK_CLEANUP_DATABASE_URL` secret for its restricted cleanup login and an enabled hourly UTC trigger at minute 7. Observe a successful scheduled invocation and confirm `cleanup_health.last_success` advances before enabling intake. This is a Neon trigger, separate from the daily Vercel Hobby notification retry.
 
 Vercel Cron uses GET requests and sends `CRON_SECRET` as a Bearer token. The retry route accepts GET and POST, rejects missing or incorrect authorization, and returns no inquiry content. See [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) and [Managing Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
 

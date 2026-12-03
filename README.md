@@ -55,6 +55,8 @@ The intended connection is between a person seeking work and a real employer wil
 
 Pondroot is built with **Next.js 16, React 19, TypeScript, CSS, Zod, and pdf-lib**. **Claude Sonnet** supports résumé wording, **Deepgram** supports voice transcription, and **Neon Postgres** supports restricted server-side operations and explicit candidate saving. Candidate accounts use **Better Auth**; the separate administrator foundation uses **Clerk** and remains gated. Tests use **Playwright** and **axe-core**. AI and voice run through server routes with privacy checks, rate limits, and budget controls; neither a normal résumé file nor contact fields are sent in a standard AI writing request. AI wording is linked to selected facts, screened for some obvious overstatements, and presented for the person's review; those checks are not proof of truth.
 
+Production data is separated by purpose: the `capstone-pondroot` Neon project holds AI budget records and the Rooted Network schema; the `pondroot-candidate-accounts` project holds candidate accounts and explicitly saved work. The `pondroot-rn5-dev` project is for development only. See [production database architecture](docs/PRODUCTION_DATABASES.md) for connection roles and activation status.
+
 ## Release direction
 
 The first release is intended to help people **prepare and connect**: discover strengths, confirm facts, build a truthful résumé, learn about hiring, and choose whether to save their work. A small Rooted Network pilot with verified partners, profile-sharing consent, and user-approved introductions is the next connection milestone. Those partner and introduction capabilities are **not live**, and résumé completion is not treated as an employment outcome.
