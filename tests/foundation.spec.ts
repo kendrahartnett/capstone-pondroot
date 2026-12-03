@@ -23,7 +23,7 @@ test('accessible home, keyboard skip and responsive surfaces',async({page})=>{
  await page.getByText('Will my work be saved?',{exact:true}).click();
  await expect(page.getByText('Rooted Network is where reviewed job opportunities will appear when they are verified.',{exact:false})).toBeVisible();
  await expect(page.getByText('Pondroot helps you prepare. It is not a job board',{exact:false})).toBeVisible();
- await expect(page.getByText('Your unfinished résumé is kept in this browser until you clear it.')).toBeVisible();
+ await expect(page.getByText('Your unfinished résumé is kept in this browser for up to 24 hours unless you clear it.')).toBeVisible();
  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
 });

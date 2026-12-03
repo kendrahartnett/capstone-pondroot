@@ -16,12 +16,12 @@ test('language toggle, account entry and help card remain usable',async({page})=
  expect(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
 });
 
-test('Skills Discovery and separate support app placeholder stay clearly labeled',async({page})=>{
+test('start page and separate support app placeholder stay clearly labeled',async({page})=>{
  await page.goto('/resume/start');
- await expect(page.getByText('Skills Discovery')).toBeVisible();
- await expect(page.getByText(/PowerSkills are ways you work with people/)).toBeVisible();
+ await expect(page.getByText('Your experience is the first step')).toBeVisible();
+ await expect(page.getByText('You already have skills.')).toBeVisible();
  await expect(page.locator('.skills-intro')).toHaveCSS('background-image',/rooted-network-mural\.png/);
- await expect(page.locator('.skills-intro p:not(.eyebrow)')).toHaveCount(5);
+ await expect(page.locator('.skills-intro p:not(.eyebrow)')).toHaveCount(2);
  await expect(page.locator('.skills-intro').getByRole('link',{name:'Tell me about yourself'})).toBeVisible();
  await expect(page.locator('.skills-intro').getByRole('link',{name:'Write it myself'})).toBeVisible();
  await page.goto('/learn');

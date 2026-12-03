@@ -20,7 +20,7 @@ RN2 implementation: optional impact consent uses isolated Neon table `pondroot_i
 | Rate counters and funded AI reservations | Server-only operational store with reviewed expiry | No résumé, contact, document answers or prompt/response text |
 | Analytics | Reviewed fixed event allowlist and retention | No personal content, local IDs, draft/AI IDs, filenames or identity linkage |
 
-There is no hidden browser autosave. Accounts and server résumé records are allowed only through explicit account/save actions under the account contract below. Local record IDs relate items within a draft; they are not visitor IDs and must never be used for telemetry or cross-session identity. Import does not upload file bytes or filenames.
+The explicit guest autosave uses browser `localStorage` key `pondroot.guest-resume.v2`. It contains the editable résumé draft and source facts, unfinished story answer, confirmed skill names and explanations, and a save timestamp. It expires on read after 24 hours; invalid and legacy v1 records are removed. Clear my work and the shared-computer choice remove the key. The autosave is never sent to the server. Accounts and server résumé records require explicit account/save actions under the account contract below. Local record IDs relate items within a draft; they are not visitor IDs and must never be used for telemetry or cross-session identity. Import does not upload file bytes or filenames.
 
 ## Types and validation rules
 

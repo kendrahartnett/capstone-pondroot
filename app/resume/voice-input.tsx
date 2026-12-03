@@ -21,10 +21,10 @@ export function VoiceInput({es,onTranscript,compact=false}:{es:boolean;onTranscr
   if(active.current!==s)return;release(s);setState('sending');
   try{
    const result=await fetch(`/api/transcribe?language=${es?'es':'en'}`,{method:'POST',headers:{'Content-Type':'audio/wav','X-Request-Id':crypto.randomUUID()},body:wav(s.chunks),signal:s.abort.signal});s.chunks=[];
-   if(!result.ok)throw new Error(result.status===429?'limit':'service');
+   if(!result.ok){const detail=result.status===429?await result.json().catch(()=>({})):null;throw new Error(result.status===429?detail?.reason==='client_limit'?'client_limit':'global_limit':'service');}
    const data=await result.json();if(active.current!==s)return;
    if(data.transcript){receive.current(data.transcript);setNotice(t('Check the words, then add them to your story.','Revisa las palabras y agrégalas a tu historia.'));}else setNotice(t('No words were heard. Try again or type.','No se escucharon palabras. Inténtalo otra vez o escribe.'));
-  }catch(error){if(active.current!==s)return;setNotice(error instanceof Error&&error.message==='limit'?t('Voice has reached its limit. You can type.','La voz llegó a su límite. Puedes escribir.'):t('Could not turn audio into words. Try again or type.','No se pudo convertir el audio en palabras. Inténtalo otra vez o escribe.'));}
+  }catch(error){if(active.current!==s)return;setNotice(error instanceof Error&&error.message==='client_limit'?t('You have used your voice help for now. You can type or try again in about an hour.','Has usado tu ayuda de voz por ahora. Puedes escribir o intentar de nuevo en aproximadamente una hora.'):error instanceof Error&&error.message==='global_limit'?t('Voice has reached its daily limit. You can type and try again tomorrow.','La voz llegó a su límite diario. Puedes escribir e intentar de nuevo mañana.'):t('Could not turn audio into words. Try again or type.','No se pudo convertir el audio en palabras. Inténtalo otra vez o escribe.'));}
   if(active.current===s){active.current=null;setState('idle');}
  }
  async function start(){

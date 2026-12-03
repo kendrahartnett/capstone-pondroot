@@ -8,7 +8,7 @@
 
 - Helps you describe work, learning, and everyday experience in your own words, by typing or speaking.
 - Suggests Power Skills and Work Skills, explains each suggestion, and lets you choose what to keep.
-- Helps write a truthful, professional résumé you can edit, review, print, or download as a PDF.
+- Offers professional résumé wording linked to your examples, which you review and can edit, print, or download as a PDF.
 - Lets you keep an editable draft in your browser or download a copy. An optional account lets you choose what to save online.
 - Explains job applications, work documents, and interview preparation in English and Spanish.
 - Shows an honest empty state in Rooted Network until real openings have been reviewed. Pondroot does not promise a job or interview.
@@ -47,13 +47,15 @@ The intended connection is between a person seeking work and a real employer wil
 | Experience available today | How it works |
 | --- | --- |
 | Strengths discovery | People type or speak naturally. DiscoverSkills suggests Power Skills and Work Skills with explanations; the person confirms what fits. |
-| Résumé creation | A guided editor combines the person's words with optional Claude Sonnet writing help. AI suggestions are linked to supplied facts, and the person reviews and edits the result. |
-| Practical files | A live preview, print view, browser-generated PDF, and editable draft download support real applications. Guest work is kept in this browser until cleared, with a choice to restore it on return. |
+| Résumé creation | A guided editor combines the person's words with optional Claude Sonnet writing help. Suggestions link to supplied facts and are checked for source links and obvious overstatements; the person must review and edit what to keep. These checks do not guarantee factual accuracy. |
+| Practical files | A live preview, print view, browser-generated PDF, and editable draft download support real applications. Guest work is kept in this browser for up to 24 hours unless cleared, with a choice to restore it on return. |
 | Preparation | English and Spanish guidance covers online applications, résumé wording, work documents, and written interview practice. |
 | Optional account | Better Auth supports candidate accounts and explicit online saving in a personal dashboard. Guest exploration remains open. |
 | Opportunity discovery | Rooted Network has a public, honest empty state while verified opportunities are being prepared. |
 
-Pondroot is built with **Next.js 16, React 19, TypeScript, CSS, Zod, and pdf-lib**. **Claude Sonnet** supports résumé wording, **Deepgram** supports voice transcription, and **Neon Postgres** supports restricted server-side operations and explicit candidate saving. Candidate accounts use **Better Auth**; the separate administrator foundation uses **Clerk** and remains gated. Tests use **Playwright** and **axe-core**. AI and voice run through server routes with privacy checks, rate limits, and budget controls; neither a normal résumé file nor contact fields are sent in a standard AI writing request.
+Pondroot is built with **Next.js 16, React 19, TypeScript, CSS, Zod, and pdf-lib**. **Claude Sonnet** supports résumé wording, **Deepgram** supports voice transcription, and **Neon Postgres** supports restricted server-side operations and explicit candidate saving. Candidate accounts use **Better Auth**; the separate administrator foundation uses **Clerk** and remains gated. Tests use **Playwright** and **axe-core**. AI and voice run through server routes with privacy checks, rate limits, and budget controls; neither a normal résumé file nor contact fields are sent in a standard AI writing request. AI wording is linked to selected facts, screened for some obvious overstatements, and presented for the person's review; those checks are not proof of truth.
+
+Production data is separated by purpose: the `capstone-pondroot` Neon project holds AI budget records and the Rooted Network schema; the `pondroot-candidate-accounts` project holds candidate accounts and explicitly saved work. The `pondroot-rn5-dev` project is for development only. See [production database architecture](docs/PRODUCTION_DATABASES.md) for connection roles and activation status.
 
 ## Release direction
 

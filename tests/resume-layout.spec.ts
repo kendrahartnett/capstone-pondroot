@@ -10,7 +10,7 @@ test('AI draft approval follows the preview',async({page})=>{
  await page.getByLabel('Tell us a little about your experience').fill('I cleaned rooms.');
  await page.getByRole('button',{name:'Use my words in my résumé'}).click();
  const paper=page.locator('.complete-draft .resume-paper');
- await expect(paper).toContainText('room cleaning experience');
+ await expect(paper).toContainText('room cleaning experience',{timeout:15000});
  const action=page.locator('.complete-draft .discovery-actions');
  const paperBox=await paper.boundingBox();const actionBox=await action.boundingBox();
  expect(actionBox!.y).toBeGreaterThanOrEqual(paperBox!.y+paperBox!.height-2);

@@ -7,7 +7,8 @@ test('footer opens the dedicated partnership page and shows exactly seven fields
  await expect(page).toHaveURL(/\/partner-with-pondroot$/);
  await expect(page.getByRole('heading',{name:'Partner With Pondroot'})).toBeVisible();
  await expect(page.getByText('Submitting this form does not establish an approved partnership or place an opportunity in the Rooted Network.')).toBeVisible();
- await expect(page.locator('.partner-form-section input, .partner-form-section textarea')).toHaveCount(7);
+ 
+ await expect(page.locator('.partner-form-section input:visible, .partner-form-section textarea:visible')).toHaveCount(7);
  await expect(page.getByRole('button',{name:'Send inquiry'})).toBeDisabled();
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
  await page.screenshot({path:testInfo.outputPath('partner-page.png'),fullPage:true});

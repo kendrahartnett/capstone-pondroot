@@ -28,7 +28,7 @@ Phase 0 has no app tests yet. Review its documentation/ignore/staging choices ra
 
 ## Product and data rules
 
-- React/Next.js/TypeScript, one original single-column text-based PDF template and versioned editable local draft files. Browser-only PDF and draft import/export; contact details remain out of normal AI requests. No hidden browser persistence. Cloud résumé storage requires explicit authenticated Save online; partner access is limited to approved shared profiles.
+- React/Next.js/TypeScript, one original single-column text-based PDF template and versioned editable local draft files. Browser-only PDF and draft import/export; contact details remain out of normal AI requests. Guest work may be autosaved only in this browser for up to 24 hours, with visible clear controls and no autosave transmission to the server. Cloud résumé storage requires explicit authenticated Save online; partner access is limited to approved shared profiles.
 - Claude Sonnet through a server-only API boundary, exact selected-data consent, source-linked complete drafts and one explicit whole-resume review. No invented qualifications/metrics/dates, no silent approval or background rewrites. Changing facts invalidates dependent approvals. Clearing invalidates late AI/import/PDF work.
 - Manual completion remains available. Documents and learning never gate resumes. Document guidance is reviewed/deterministic, A OR B+C in the general case, with official obtaining-help resources and uncertainty handling; no legal eligibility verdict or scans/numbers.
 - Keep the application warm, readable, responsive and accessible. Live readable preview, mobile Edit/Preview, distinct Download PDF / Print resume / Save editable draft actions, honest error/recovery and file guidance for unfamiliar digital job seekers.
@@ -52,4 +52,4 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 ### UI/UX Polish Testing Policy
 
-During UI/UX polish, do not run Playwright, browser automation, automated screenshots, or full regression suites without explicit product owner approval. Use lightweight TypeScript and lint checks, with production builds when necessary. Visual acceptance testing will be performed manually by the product owner. Flag security-sensitive or functional changes that require targeted testing.
+Run targeted functional and security tests for changed behavior. Full local regression runs and automated screenshot capture during visual polish require explicit product owner approval; the owner performs visual acceptance. CI runs its configured test suite on each push. Use TypeScript and lint for routine visual changes, and build when necessary.
