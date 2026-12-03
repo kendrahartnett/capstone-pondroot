@@ -23,6 +23,7 @@ test('contact honeypot is silent; sixth same-client request is limited; another 
  const {handler,counts}=await contactHandler();
  const send=(ip:string,website_confirm='')=>handler.POST(new Request('http://localhost/api/contact-inquiries',{method:'POST',headers:{origin:'http://localhost','content-type':'application/json','x-forwarded-for':ip},body:JSON.stringify({name:'Synthetic Person',email:'',responseRequested:false,category:'general',message:'A synthetic inquiry for testing.',website_confirm})}));
  let response=await send('192.0.2.1','bot-value');expect(response.status).toBe(202);expect(counts()).toEqual({submissions:0,notifications:0});
+ response=await send('192.0.2.1','x'.repeat(300));expect(response.status).toBe(202);expect(counts()).toEqual({submissions:0,notifications:0});
  for(let i=0;i<5;i++){response=await send('192.0.2.1');expect(response.status).toBe(202);}
  response=await send('192.0.2.1');expect(response.status).toBe(429);expect(counts().submissions).toBe(5);
  response=await send('192.0.2.2');expect(response.status).toBe(202);expect(counts().submissions).toBe(6);

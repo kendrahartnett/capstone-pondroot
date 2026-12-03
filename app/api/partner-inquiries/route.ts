@@ -14,7 +14,7 @@ const requestSchema = z.strictObject({
   contactRole: z.string().trim().min(2).max(120),
   partnershipInterest: z.string().trim().min(5).max(500),
   message: z.string().trim().min(10).max(1500),
-  website_confirm: z.string().max(200).optional(),
+  website_confirm: z.unknown().optional(),
   turnstileToken: z.string().max(2048).optional(),
 });
 const reply = (status: number, body: object) =>
