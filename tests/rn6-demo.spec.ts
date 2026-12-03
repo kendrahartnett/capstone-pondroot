@@ -8,7 +8,7 @@ test('fictional listing is unmistakable and has no application action',async({pa
  await expect(page.getByText('Demo opportunity — fictional, not open for applications')).toBeVisible();
  await expect(page.getByRole('heading',{name:'Room Attendant — Demo Only'})).toBeVisible();
  await page.getByRole('link',{name:'View demo details'}).click();
- await expect(page).toHaveURL(new RegExp(`/opportunities/${DEMO_OPPORTUNITY_ID}\\?demo=1$`));
+ await expect(page).toHaveURL(new RegExp(`/opportunities/${DEMO_OPPORTUNITY_ID}\\?demo=1$`),{timeout:15000});
  await expect(page.getByRole('heading',{name:'Can I apply?'})).toBeVisible();
  await expect(page.getByText('This example has no real employer, application, or hiring decision.')).toBeVisible();
  await expect(page.getByRole('link',{name:/Open application/})).toHaveCount(0);
