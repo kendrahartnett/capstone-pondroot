@@ -7,13 +7,13 @@ import {useLanguage} from '../language';
 import {useResume} from './provider';
 import {removeBasedOnFact,authored} from './model';
 import {VoiceInput} from './voice-input';
+import {JourneySteps} from './journey-steps';
 import './resume.css';
 
 export function DiscoverSkills() {
-  const {draft, update, generation, requestAssistant} = useResume();
+  const {draft, update, generation, requestAssistant, pendingAnswer:answer, setPendingAnswer:setAnswer} = useResume();
   const router=useRouter();
   const {es} = useLanguage();
-  const [answer, setAnswer] = useState('');
   const [editing, setEditing] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
   const [notice, setNotice] = useState('');
@@ -35,6 +35,8 @@ export function DiscoverSkills() {
     setNotice(t('Added to your story.', 'Se agregó a tu historia.'));
   }
 
+  function continueWithAi(){if(answer.trim())confirm();requestAssistant();router.push('/resume/edit');}
+
   function saveEdit(id: string) {
     const text = editText.trim();
     if (!text) return;
@@ -44,22 +46,17 @@ export function DiscoverSkills() {
   }
 
   return <main id="main" tabIndex={-1} className="tool-page discovery-page">
-    <p className="eyebrow">DiscoverSkills</p>
-    <h1>{t('Tell me what you have done', 'Cuéntame qué has hecho')}</h1>
-    <p>{t('Tell me about work, school, or helping others. What did you do? Leave out private details.', 'Cuéntame del trabajo, la escuela o cómo ayudaste a otros. ¿Qué hiciste? Omite los datos privados.')}</p>
+    <JourneySteps current={0}/>
+    <h1>{t('Tell me about yourself', 'Cuéntame sobre ti')}</h1>
+    <p>{t('Talk or type in your own words. Your experiences are a great place to start.', 'Habla o escribe con tus propias palabras. Tus experiencias son un buen punto de partida.')}</p>
+    <div className="discovery-composer"><label htmlFor="discovery-answer" className="sr-only">{t('Tell us a little about your experience','Cuéntanos un poco sobre tu experiencia')}</label><textarea id="discovery-answer" rows={3} placeholder={t('Tell us a little about your experience…','Cuéntanos un poco sobre tu experiencia…')} maxLength={2000} value={answer} onChange={event => setAnswer(event.target.value)} /><div className="discovery-composer-actions"><VoiceInput key={`${es?'es':'en'}-${generation}`} compact es={es} onTranscript={text=>setAnswer(current=>((current?current+' ':'')+text).slice(0,2000))}/></div></div>
     <details><summary>{t('Need an idea?','¿Necesitas una idea?')}</summary><p>{t('You could start with a task: “I cleaned rooms and changed linens.” Write only what you really did.','Puedes empezar con una tarea: «Limpié habitaciones y cambié las sábanas». Escribe solo lo que realmente hiciste.')}</p></details>
-    <label className="resume-field" htmlFor="discovery-answer">
-      <span>{t('Something I did', 'Algo que hice')}</span>
-      <textarea id="discovery-answer" rows={5} maxLength={2000} value={answer} onChange={event => setAnswer(event.target.value)} />
-    </label>
-    <VoiceInput key={`${es?'es':'en'}-${generation}`} es={es} onTranscript={text=>setAnswer(current=>((current?current+' ':'')+text).slice(0,2000))}/>
-    <button type="button" disabled={!answer.trim() || facts.length >= 100} onClick={confirm}>
-      {t('Add to my story', 'Agregar a mi historia')}
-    </button>
+    <button type="button" className="discovery-continue" aria-describedby="story-ai-disclosure" disabled={!answer.trim()&&!facts.length||facts.length>=100&&!!answer.trim()} onClick={continueWithAi}>{t('Use my words in my résumé','Usar mis palabras en mi currículum')} <span aria-hidden="true">→</span></button>
+    <p className="discovery-helper">{t('Work, education, everyday responsibilities, and helping others all count. Review any transcribed words before continuing.','El trabajo, la educación, las responsabilidades diarias y ayudar a otras personas también cuentan. Revisa las palabras transcritas antes de continuar.')}</p>
+    <p className="discovery-privacy" id="story-ai-disclosure">{t('When you continue, your story examples are sent to Claude (Anthropic) for writing help. Leave out private details. You review suggestions before using them. Voice uses Deepgram for transcription; Pondroot does not save the audio.','Al continuar, tus ejemplos se envían a Claude (Anthropic) para recibir ayuda de redacción. Omite los datos privados. Revisas las sugerencias antes de usarlas. La voz usa Deepgram para transcribir; Pondroot no guarda el audio.')}</p>
     {notice && <p role="status">{notice}</p>}
 
-    {facts.length > 0 && <section aria-labelledby="confirmed-examples" className="discovery-examples">
-      <h2 id="confirmed-examples">{t('Your story so far', 'Tu historia hasta ahora')}</h2>
+    {facts.length > 0 && <details className="discovery-examples"><summary>{t('Your story so far', 'Tu historia hasta ahora')} ({facts.length})</summary>
       <ol>{facts.map((fact, index) => <li key={fact.id}>
         {editing === fact.id ? <>
           <label className="resume-field" htmlFor={`edit-fact-${fact.id}`}>
@@ -81,16 +78,9 @@ export function DiscoverSkills() {
           </div>
         </>}
       </li>)}</ol>
-    </section>}
+    </details>}
 
-    <section className="discovery-examples" aria-labelledby="writing-help-title">
-      <h2 id="writing-help-title">{t('Ready to build your résumé?','¿Listo para crear tu currículum?')}</h2>
-      <p>{t('You can start with just a few words. Your story will go with you into the builder, where AI can help fill supported sections and ask what else matters. Unknown details stay blank.','Puedes comenzar con unas pocas palabras. Tu historia irá contigo al editor, donde la IA puede ayudar con las secciones respaldadas y preguntar qué más importa. Los datos desconocidos quedarán en blanco.')}</p>
-      <p id="story-ai-disclosure">{t('After you enter the builder, your story examples are sent to Claude (Anthropic) for writing help. Leave out private details. You review all suggested wording before using it.','Al entrar al editor, tus ejemplos se envían a Claude (Anthropic) para recibir ayuda con la redacción. Omite los datos privados. Revisas todas las sugerencias antes de usarlas.')}</p>
-      <button type="button" aria-describedby="story-ai-disclosure" disabled={!!answer.trim()&&facts.length>=100} onClick={()=>{if(answer.trim())confirm();requestAssistant();router.push('/resume/edit');}}>{t('Build my résumé with AI','Crear mi currículum con IA')}</button>
-      {!!answer.trim()&&<p>{t('Your current answer will be added to your story when you continue.','Tu respuesta actual se agregará a tu historia al continuar.')}</p>}
-    </section>
-    <p><Link href="/resume/edit">{t('Continue to my résumé','Continuar a mi currículum')}</Link></p>
+    <div className="discovery-next"><p>{t('Review the words above, then choose “Use my words in my résumé” to continue.','Revisa las palabras arriba y elige «Usar mis palabras en mi currículum» para continuar.')}</p><Link href="/resume/edit">{t('Write it myself','Escribirlo por mi cuenta')}</Link></div>
 
   </main>;
 }
