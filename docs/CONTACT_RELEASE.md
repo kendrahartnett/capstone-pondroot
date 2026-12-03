@@ -28,6 +28,8 @@ Vercel Cron uses GET requests and sends `CRON_SECRET` as a Bearer token. The ret
 
 The committed schedule is deliberately daily so it deploys on Vercel Hobby. Do not increase its frequency without confirming the hosting plan supports that schedule. If the operations requirement changes to faster guaranteed retries, use a reviewed external scheduler or an appropriate paid hosting plan rather than silently relying on an unsupported cron expression.
 
+Employer partnership inquiries use a separate outbox created by `db/network-partner-notifications.sql`. The API stores the inquiry and outbox record together, then attempts immediate delivery through Resend. It returns acceptance after storage even if the email fails; the same daily Vercel Cron route retries a pending partner notice. Repeating identical information within ten minutes returns the existing inquiry ID instead of creating another inquiry. The employer's contact and message details are included in the notification to the designated Pondroot inbox, with their work email as reply-to; the page discloses this. This differs from the general contact email, which remains metadata-only. The private database remains the source of truth. Daily retry means a failed immediate email can take until the next scheduled run, so monitor the outbox before real outreach.
+
 ## Release checks
 
 - Confirm the production intake role can execute only the wrapper and cannot call the original non-outbox function or read inquiry tables.
