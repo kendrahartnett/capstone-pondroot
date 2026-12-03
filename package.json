@@ -8,6 +8,8 @@
     "start": "next start --hostname localhost",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
+    "format": "prettier --write app/resume/draft-file.ts app/api/discover-skills/route.ts app/resume/provider.tsx app/resume/autosave.ts app/api/candidate/work/route.ts app/api/transcribe/route.ts app/api/impact/route.ts app/api/partner-inquiries/route.ts app/api/contact-inquiries/route.ts app/api/support-inquiries/route.ts app/api/discover-skills/policy.ts",
+    "format:check": "prettier --check app/resume/draft-file.ts app/api/discover-skills/route.ts app/resume/provider.tsx app/resume/autosave.ts app/api/candidate/work/route.ts app/api/transcribe/route.ts app/api/impact/route.ts app/api/partner-inquiries/route.ts app/api/contact-inquiries/route.ts app/api/support-inquiries/route.ts app/api/discover-skills/policy.ts",
     "test": "playwright test",
     "setup:candidate-auth": "node scripts/setup-candidate-auth.mjs",
     "bundle:network-cleanup": "node scripts/bundle-network-cleanup.mjs"
@@ -39,6 +41,7 @@
     "esbuild": "0.28.2",
     "eslint": "9.39.5",
     "eslint-config-next": "16.4.6",
+    "prettier": "^3.6.2",
     "typescript": "6.0.3"
   }
 }
