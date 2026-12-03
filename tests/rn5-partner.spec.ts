@@ -1,24 +1,23 @@
 import { expect, test } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('footer opens the dedicated partnership page and shows exactly seven fields',async({page},testInfo)=>{
+test('footer opens the dedicated partnership page and shows exactly seven fields',async({page})=>{
  await page.goto('/');
  await page.getByRole('link',{name:'Partner With Pondroot →'}).click();
  await expect(page).toHaveURL(/\/partner-with-pondroot$/);
- await expect(page.getByRole('heading',{name:'Partner With Pondroot'})).toBeVisible();
- await expect(page.getByText('Submitting this form does not establish an approved partnership or place an opportunity in the Rooted Network.')).toBeVisible();
+ await expect(page.getByRole('heading',{name:/See potential.*Create opportunity/})).toBeVisible();
+ await expect(page.getByText('An inquiry starts a conversation; it does not make an organization an approved partner or create a job opening.',{exact:false})).toBeVisible();
  
  await expect(page.locator('.partner-form-section input:visible, .partner-form-section textarea:visible')).toHaveCount(7);
- await expect(page.getByRole('button',{name:'Send inquiry'})).toBeDisabled();
+ await expect(page.getByRole('button',{name:'Let’s Connect'})).toBeDisabled();
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);
- await page.screenshot({path:testInfo.outputPath('partner-page.png'),fullPage:true});
 });
 
 test('partnership page translates, reflows and remains keyboard reachable',async({page})=>{
  await page.goto('/partner-with-pondroot');
  await page.getByRole('button',{name:'Español'}).click();
- await expect(page.getByRole('heading',{name:'Colabora con Pondroot'})).toBeVisible();
- await expect(page.getByText('Enviar este formulario no establece una alianza aprobada ni publica oportunidades en Rooted Network.')).toBeVisible();
+ await expect(page.getByRole('heading',{name:/Ve el potencial.*Crea oportunidades/})).toBeVisible();
+ await expect(page.getByText('Una consulta inicia una conversación; no aprueba a una organización como socia ni crea una vacante.',{exact:false})).toBeVisible();
  await expect(page.getByRole('link',{name:'Colabora con Pondroot →'})).toBeVisible();
  const hasOverflow=await page.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth);
  expect(hasOverflow).toBe(false);

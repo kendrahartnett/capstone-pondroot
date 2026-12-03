@@ -4,6 +4,8 @@ import { z } from 'zod';
 import { inquiryIntakeConfigured } from '../../../lib/rn5-release';
 import { clientHash, verifyTurnstile } from '../../../lib/inquiry-abuse';
 import { readBodyWithLimit } from '../../../lib/http-body';
+import { contactNotificationConfigured } from '../../../lib/rn5-release';
+import { processNextPartnerNotification } from '../../../lib/partner-notification';
 
 export const runtime = 'nodejs';
 const requestSchema = z.strictObject({
@@ -22,7 +24,7 @@ const reply = (status: number, body: object) =>
 
 export async function POST(request: Request) {
   const intakeUrl = process.env.NETWORK_INTAKE_DATABASE_URL;
-  if (!inquiryIntakeConfigured(process.env, 'PARTNER') || !intakeUrl)
+  if (!inquiryIntakeConfigured(process.env, 'PARTNER') || !intakeUrl || !process.env.NETWORK_NOTIFICATION_DATABASE_URL || !contactNotificationConfigured(process.env))
     return reply(503, { error: 'Inquiries are not open yet.' });
   const origin = request.headers.get('origin');
   const expected = new URL(request.url).origin;
@@ -42,13 +44,18 @@ export async function POST(request: Request) {
       return reply(400, { error: 'Please verify and try again.' });
     const sql = neon(intakeUrl);
     const hash = clientHash(request);
+    if (process.env.NODE_ENV === 'production' && !hash)
+      return reply(503, { error: 'Inquiry is temporarily unavailable.' });
     if (hash) {
       const limit =
         await sql`SELECT pondroot_network.throttle_inquiry(${hash},'partner') AS allowed`;
       if (limit[0]?.allowed !== true)
         return reply(429, { error: 'Too many messages. Please try again in about an hour.' });
     }
-    await sql`SELECT pondroot_network.submit_partnership_inquiry(${data.organizationName},${data.contactName},${data.workEmail},${data.website || null},${data.contactRole},${data.partnershipInterest},${data.message})`;
+    const saved = await sql`SELECT pondroot_network.submit_partner_with_notification(${data.organizationName},${data.contactName},${data.workEmail},${data.website || null},${data.contactRole},${data.partnershipInterest},${data.message}) AS id`;
+    const id = String(saved[0].id);
+    try { await processNextPartnerNotification(process.env, id); }
+    catch { /* Accepted inquiries remain queued for the scheduled retry. */ }
     return reply(202, { received: true });
   } catch {
     return reply(503, { error: 'Inquiry is temporarily unavailable.' });

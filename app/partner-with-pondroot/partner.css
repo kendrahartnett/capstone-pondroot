@@ -1,1 +1,44 @@
-.partner-page{background:#00130f;color:#f6f4e9;min-height:70vh}.partner-hero{padding:clamp(4rem,8vw,7rem) max(1.5rem,calc((100vw - 1000px)/2));background:linear-gradient(90deg,rgba(0,16,13,.98),rgba(0,22,22,.84)),url('/brand/rooted-network-mural.png') center/cover}.partner-hero .eyebrow{color:#b4ee21}.partner-hero h1{max-width:850px}.partner-hero p:last-child{font-size:1.35rem;max-width:650px}.partner-content{max-width:1000px;margin:auto;padding:clamp(2.5rem,6vw,5rem) 1.5rem}.partner-content>p{max-width:760px}.partner-form-section{margin-top:0;padding:clamp(1.25rem,4vw,2.5rem);border:1px solid #718b79;border-top:4px solid #b4ee21;border-radius:14px;background:#123c2d}.partner-form-section h2{font-size:clamp(1.7rem,3vw,2.4rem)}.partner-form-section p{max-width:780px}.partner-privacy{font-size:1rem;color:#e1eadf}.partner-form-section form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem 1.5rem;margin-top:2rem}.partner-form-section label{display:flex;flex-direction:column;gap:.4rem;font-weight:700}.partner-form-section label:nth-of-type(n+6){grid-column:1/-1}.partner-form-section input,.partner-form-section textarea{width:100%;font:inherit;color:#14261e;background:#fffef8;border:2px solid #a9bdab;border-radius:7px;padding:.7rem;min-height:48px}.partner-form-section textarea{resize:vertical}.partner-form-section input:focus-visible,.partner-form-section textarea:focus-visible{outline:3px solid #b4ee21;outline-offset:2px}.partner-form-section button{justify-self:start;min-height:48px;padding:.65rem 1.4rem;border:0;border-radius:8px;background:#b4ee21;color:#00130f;font:700 1rem Manrope,sans-serif;cursor:pointer}.partner-form-section button:disabled{opacity:.6;cursor:not-allowed}.partner-notice,.partner-error{grid-column:1/-1;border-left:4px solid #b4ee21;padding:.6rem 1rem;background:#00251b}.partner-result{padding:1rem;background:#00251b;border-radius:8px}@media(max-width:650px){.partner-form-section form{grid-template-columns:1fr}.partner-form-section label:nth-of-type(n+6){grid-column:auto}}
+.partner-page{background:#00130f;color:#f6f4e9;min-height:70vh}
+.partner-page .partner-content{max-width:1180px;margin:auto;padding:clamp(2.5rem,6vw,5rem) 1.5rem}
+.partner-hero{background:linear-gradient(90deg,rgba(0,16,13,.98) 12%,rgba(0,22,22,.79)),url('/brand/rooted-network-mural.png') center/cover;min-height:clamp(430px,54vw,650px);display:flex;align-items:center;padding:clamp(3.5rem,8vw,7rem) 1.5rem}
+.partner-hero-inner{width:min(100%,1180px);margin:auto}
+.partner-hero .eyebrow,.partner-benefits .eyebrow{color:#b4ee21;letter-spacing:.17em;font-size:.85rem;font-weight:800}
+.partner-hero h1{font-size:clamp(3.1rem,7vw,7rem);line-height:1.04;letter-spacing:-.045em;max-width:880px;margin:.4em 0 .35em}
+.partner-hero-inner>p:not(.eyebrow){font-size:clamp(1.08rem,1.6vw,1.4rem);line-height:1.55;max-width:700px}
+.partner-hero-cta{display:inline-flex;gap:1.5rem;align-items:center;margin-top:1.2rem;background:#b4ee21;color:#00130f;padding:.8rem 1.3rem;border-radius:999px;font-weight:800;text-decoration:none}
+.partner-hero-cta:hover{background:#d6ff6b;transform:translateY(-2px)}
+.partner-benefits h2{font-size:clamp(2rem,4vw,3.6rem);max-width:760px;line-height:1.12;margin:.5rem 0 2rem}
+.partner-benefit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+.partner-benefit-grid article{background:#123528;border:1px solid #496a58;border-radius:18px;padding:clamp(1.35rem,2.5vw,2.3rem);transition:transform .2s,border-color .2s}
+.partner-benefit-grid article:hover{transform:translateY(-3px);border-color:#b4ee21}
+.partner-icon{display:inline-grid;place-items:center;width:2.4rem;height:2.4rem;border-radius:50%;background:#254d36;color:#b4ee21;font-size:1.4rem}
+.partner-benefit-grid h3{font-size:clamp(1.35rem,2vw,1.75rem);line-height:1.2;margin:1.4rem 0 .7rem}
+.partner-benefit-grid p{color:#d9e6dc;line-height:1.55;margin:0}
+.partner-value{background:#09271f;border-block:1px solid #365c4b}
+.partner-value h2{font-size:clamp(2rem,4vw,3.5rem);max-width:900px;line-height:1.1;margin:0 0 1rem}
+.partner-value p{font-size:1.12rem;max-width:700px;line-height:1.5}
+.partner-value .partner-honesty{font-size:.95rem;color:#bfd4c7}
+.partner-page>.partner-content{max-width:860px}
+.partner-form-section{scroll-margin-top:1.5rem;padding:clamp(1.25rem,3vw,2.4rem);border:1px solid #718b79;border-top:4px solid #b4ee21;border-radius:18px;background:#123c2d}
+.partner-form-section h2{font-size:clamp(2rem,4vw,3rem);line-height:1.15;margin:0 0 .7rem}
+.partner-form-lead{font-size:1.12rem;line-height:1.5;margin:.2rem 0 1.1rem}
+.partner-privacy{font-size:.9rem;color:#d8e5da;line-height:1.5;border-left:3px solid #9dd222;padding-left:1rem}
+.partner-form-section form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem 1rem;margin-top:1.5rem}
+.partner-required-note{grid-column:1/-1;margin:0;color:#e1eadf;font-size:.9rem}
+.partner-form-section label{display:flex;flex-direction:column;gap:.32rem;font-weight:700;font-size:.96rem}
+.partner-form-section label:nth-of-type(n+6){grid-column:1/-1}
+.partner-form-section input,.partner-form-section textarea{width:100%;font:inherit;color:#14261e;background:#fffef8;border:2px solid #a9bdab;border-radius:8px;padding:.58rem .7rem;min-height:42px}
+.partner-form-section textarea{resize:vertical}
+.partner-form-section input:focus-visible,.partner-form-section textarea:focus-visible,.partner-page a:focus-visible,.partner-page button:focus-visible{outline:3px solid #b4ee21;outline-offset:3px}
+.partner-form-action{grid-column:1/-1;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:.35rem}
+.partner-form-action small{color:#e1eadf}
+.partner-form-section button{min-height:44px;padding:.6rem 1.2rem;border:0;border-radius:8px;background:#b4ee21;color:#00130f;font:700 1rem Manrope,sans-serif;cursor:pointer}
+.partner-form-section button:disabled{opacity:.6;cursor:not-allowed}
+.partner-notice,.partner-error{grid-column:1/-1;border-left:4px solid #b4ee21;padding:.6rem 1rem;background:#00251b}
+.partner-modal-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,12,9,.78);display:grid;place-items:center;padding:1rem}
+.partner-modal{width:min(100%,540px);background:#153c2e;border:1px solid #8bbca1;border-top:4px solid #b4ee21;border-radius:18px;padding:clamp(1.5rem,4vw,2.5rem);box-shadow:0 25px 80px #0009;animation:partner-enter .2s ease-out}
+.partner-modal h3{font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:1rem 0}
+.partner-modal p{line-height:1.6}
+@keyframes partner-enter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:750px){.partner-benefit-grid{grid-template-columns:1fr}.partner-hero{min-height:430px}.partner-form-section form{grid-template-columns:1fr}.partner-form-section label:nth-of-type(n+6){grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.partner-benefit-grid article,.partner-hero-cta{transition:none}.partner-modal{animation:none}}
