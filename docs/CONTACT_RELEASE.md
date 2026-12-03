@@ -22,7 +22,7 @@ Set these as protected Production values without copying them into Git or chat:
 - `CRON_SECRET`: a random production secret used by Vercel Cron.
 - `PONDROOT_CONTACT_INQUIRY_ENABLED=true` and `PONDROOT_INTAKE_PRODUCTION_ENABLED=true` only after every check below passes.
 
-The contact notification and inquiry rate-limit migrations have been applied to the central production project. The branch-local `networkcleanup` Neon Function has a dedicated `NETWORK_CLEANUP_DATABASE_URL` secret for its restricted cleanup login and an enabled hourly UTC trigger at minute 7. Observe a successful scheduled invocation and confirm `cleanup_health.last_success` advances before enabling intake. This is a Neon trigger, separate from the daily Vercel Hobby notification retry.
+The contact notification and inquiry rate-limit migrations have been applied to the central production project. The branch-local `networkcleanup` Neon Function has a dedicated `NETWORK_CLEANUP_DATABASE_URL` secret for its restricted cleanup login and an enabled hourly UTC trigger at minute 7. The first scheduled invocation succeeded at 21:07 UTC on December 3 and advanced `cleanup_health.last_success`; keep monitoring subsequent runs before and after enabling intake. This is a Neon trigger, separate from the daily Vercel Hobby notification retry.
 
 Vercel Cron uses GET requests and sends `CRON_SECRET` as a Bearer token. The retry route accepts GET and POST, rejects missing or incorrect authorization, and returns no inquiry content. See [Vercel Cron Jobs](https://vercel.com/docs/cron-jobs) and [Managing Cron Jobs](https://vercel.com/docs/cron-jobs/manage-cron-jobs).
 
