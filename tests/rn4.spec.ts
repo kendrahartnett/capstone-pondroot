@@ -18,8 +18,8 @@ test('hiring guide offers independent written actions without a résumé gate',a
  await expect(page.locator('iframe')).toHaveCount(0);
  if(mobile){await page.getByRole('button',{name:'Next video'}).click();await page.getByRole('button',{name:'Next video'}).click();await expect(page.getByText('Transition Abilities').first()).toBeVisible();await page.getByRole('button',{name:'Watch video'}).click();await expect(page.locator('iframe')).toHaveAttribute('src',/wfUTZzDhGC0/);await page.getByRole('button',{name:'Close video'}).click();}
  await expect(page.getByText('Attaching a file does not submit an application.',{exact:false})).toBeVisible();
- await expect(page.getByText('ATS means Applicant Tracking System.',{exact:false})).toBeVisible();
- await expect(page.getByText('There is no guaranteed ATS score',{exact:false})).toBeVisible();
+ await expect(page.getByText('ATS stands for Applicant Tracking System.',{exact:false})).toBeVisible();
+ await expect(page.getByText('No computer score or trick can promise you an interview.',{exact:false})).toBeVisible();
  await page.getByRole('link',{name:'Practice / Prepare for an Interview'}).click();
  await expect(page).toHaveURL(/\/learn\/interview$/);
  await expect(page.locator('.interview-question')).toHaveCount(6);
