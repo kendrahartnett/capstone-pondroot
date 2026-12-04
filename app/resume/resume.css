@@ -35,3 +35,28 @@
 
 /* Focused resume polish: primary actions stand apart from utility controls. */
 .editor-story-tools{margin:1.5rem 0;padding-top:1rem;border-top:1px solid #476451}.editor-story-tools .editor-ai-assistant{max-width:none}.editor-pane button:not(.section-tabs button):not(.section-next button){background:transparent;color:var(--ivory);border:1px solid #688575;padding:.4rem .65rem;min-height:44px}.editor-pane .rewrite-help>.text-button{color:var(--lime)!important;border:0!important;text-decoration:underline;text-underline-offset:4px}.lines>div{margin-bottom:1rem}.rewrite-help{margin:.35rem 0 .75rem}.rewrite-help .tool-panel{border:0;padding:.5rem 0}.rewrite-sources{font-size:.88rem;color:#c5d4c6}.rewrite-sources summary{color:var(--lime)}.rewrite-sources blockquote{margin:.5rem 0}.resume-completion h1{max-width:none;font-size:clamp(1.8rem,3vw,2.65rem)}.resume-completion>p{max-width:none}.files-page{max-width:1200px}.resume-completion{padding:clamp(1.2rem,3vw,2rem)}.files-online{font-size:.9rem;padding:.8rem 0;border-top:1px solid #688575}.files-online p{margin:.2rem 0}.files-online a{color:var(--lime);display:inline-flex;align-items:center;min-height:44px}.discovery-review-note,.discovery-privacy{font-size:.86rem;line-height:1.5}.discovery-follow-up .voice-input-compact{margin:.5rem 0}.discovery-results .skill-groups h3{font-size:1.2rem}.discovery-follow-up h3{font-size:1.25rem}
+
+/* Professional shared document presentation. */
+.resume-paper.output-paper{background:#fff;color:#222;border-radius:2px;padding:2.5rem;font-family:Arial,sans-serif;font-size:.95rem;line-height:1.4;min-height:300px}
+.resume-paper.output-paper h2{text-align:center;font-family:"Times New Roman",serif;font-weight:700;font-size:2.4rem;line-height:1.15;margin:0 0 .7rem;color:#111}
+.resume-paper.output-paper h3{font-family:"Times New Roman",serif;font-size:1.18rem;text-transform:uppercase;color:#111;border-top:1px solid #aaa;border-bottom:0;padding:.65rem 0 0;margin:1.1rem 0 .45rem;break-after:avoid}
+.resume-paper.output-paper .paper-contact{text-align:center;font-size:.85rem;margin:.2rem 0}
+.resume-paper.output-paper .paper-bullet{padding-left:.9rem;text-indent:-.9rem;margin:.2rem 0}
+.entry-navigation{display:flex;align-items:center;justify-content:space-between;gap:.7rem;margin:1rem 0;font-size:.9rem;color:#d2e0d4}
+.editor-pane .entry-navigation button{background:transparent;color:var(--ivory);border:1px solid #688575;width:44px;padding:.3rem}
+.entry-slide[hidden]{display:none}.entry-slide fieldset{margin:.5rem 0 1rem}.entry-slide:not([hidden]),.discovery-results{animation:entry-reveal .2s ease-out}
+.editor-pane .lines>div{padding-bottom:.7rem;border-bottom:1px solid #476451;margin-bottom:.7rem}
+.editor-pane .lines button,.editor-pane fieldset>button{background:transparent;color:var(--ivory);border:1px solid #688575;margin:.2rem}
+@keyframes entry-reveal{from{opacity:0;transform:translateX(5px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.entry-slide:not([hidden]),.discovery-results{animation:none}}
+@media(max-width:600px){.resume-paper.output-paper{padding:1.2rem}.resume-paper.output-paper h2{font-size:1.9rem}}
+
+.resume-paper.output-paper .paper-entry-title{font-weight:700;font-family:"Times New Roman",serif;font-size:1.05rem;margin-top:.8rem}
+
+.skill-tags{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}.editor-pane .skill-tags button{border:1px solid #789182;border-radius:999px;background:transparent;color:var(--ivory)}.focused-skill{padding:.8rem;border:1px solid #688575;border-radius:8px;margin-bottom:1rem}
+
+.editor-pane .editor-ai-assistant .intro-polish-button{display:inline-flex;align-items:center;justify-content:center;max-width:100%;width:auto;min-height:44px;padding:.65rem 1rem;border:1px solid var(--lime);border-radius:8px;background:transparent;color:var(--lime);white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.4;transition:background-color .15s,color .15s}
+.editor-pane .editor-ai-assistant .intro-polish-button:hover:not(:disabled),.editor-pane .editor-ai-assistant .intro-polish-button:focus-visible{background:var(--lime);color:var(--pond)}
+@media(prefers-reduced-motion:reduce){.editor-pane .editor-ai-assistant .intro-polish-button{transition:none}}
+
+.section-voice-controls{display:flex;flex-direction:column;align-items:flex-end;gap:.3rem;margin-top:.4rem}.section-voice-controls>small{font-size:.78rem;color:#c5d4c6;line-height:1.4;max-width:55ch}.section-voice-controls .voice-status{font-size:.82rem;max-width:52ch}.editor-pane .section-voice-controls .voice-record-button{display:inline-flex;align-items:center;justify-content:center;border:1px solid #789182;border-radius:999px;background:transparent;color:var(--ivory);min-width:44px;gap:.4rem}.editor-pane .section-voice-controls .voice-record-button:hover:not(:disabled){background:#24513a}.editor-pane .section-ai-send{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--lime);color:var(--pond);border:1px solid var(--lime);border-radius:999px}.editor-pane .section-ai-send:hover:not(:disabled){background:#d0ff50}

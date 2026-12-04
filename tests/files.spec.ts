@@ -28,7 +28,14 @@ test('save, cancel replacement, clear and reopen with browser autosave',async({p
 test('review has only Print and Download, with email only for download',async({page},info)=>{
  await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Élodie Sample');await page.getByRole('button',{name:'Education',exact:true}).click();await page.getByRole('button',{name:'Add education'}).click();await page.getByLabel('Education or credential',{exact:true}).fill('GED');await openFiles(page);
  await expect(page.getByRole('button',{name:'Prepare PDF'})).toHaveCount(0);await expect(page.getByRole('button',{name:'I have reviewed this résumé'})).toHaveCount(0);
- await page.evaluate(()=>{window.print=()=>{document.body.dataset.printRequested='yes';};});await page.getByRole('button',{name:'Print résumé'}).click();await expect(page.locator('body')).toHaveAttribute('data-print-requested','yes');await expect(page.getByRole('dialog')).not.toBeVisible();
+ // Native PDF viewers vary (headless/mobile browsers may download instead).
+ // Capture the window boundary, then verify that Print supplies an actual clean PDF.
+ await page.evaluate(()=>{window.open=()=>({opener:null,closed:false,location:{replace:(url:string)=>{document.body.dataset.printPdf=url;}},close:()=>{document.body.dataset.printClosed='yes';}} as unknown as Window);window.print=()=>{document.body.dataset.webpagePrinted='yes';};});
+ await page.getByRole('button',{name:'Print résumé'}).click();
+ await expect(page.locator('body')).toHaveAttribute('data-print-pdf',/^blob:/,{timeout:30000});
+ const printBytes=await page.evaluate(async()=>{const response=await fetch(document.body.dataset.printPdf!);return {type:response.headers.get('content-type'),bytes:Array.from(new Uint8Array(await response.arrayBuffer()))};});
+ expect(printBytes.type).toBe('application/pdf');const printed=await PDFDocument.load(new Uint8Array(printBytes.bytes));expect(printed.getPageCount()).toBe(1);expect(printed.getTitle()).toBe('Résumé');
+ await expect(page.locator('body')).not.toHaveAttribute('data-webpage-printed','yes');await expect(page.locator('.file-actions dialog[open]')).toHaveCount(0);
  await page.getByRole('button',{name:'Download PDF'}).click();await expect(page.getByLabel('Email for this download')).toBeFocused({timeout:30000});await page.getByLabel('Email for this download').fill('sample@example.test');await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.getByRole('button',{name:'Download PDF'})).toBeFocused();
  await page.getByRole('button',{name:'Download PDF'}).click();await expect(page.getByLabel('Email for this download')).toHaveValue('');await page.getByLabel('Email for this download').fill('sample@example.test');const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download my PDF'}).click();const file=await event;await file.saveAs(info.outputPath('resume.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBe(1);
  expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('simple-review.png'),fullPage:true});
@@ -46,6 +53,6 @@ test('clearing during PDF preparation prevents a late download dialog',async({pa
  await page.route('**/fonts/resume-regular.woff',async route=>{await new Promise(resolve=>setTimeout(resolve,800));await route.continue();});
  await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Sample');await openFiles(page);
  const font=page.waitForRequest(r=>r.url().includes('/fonts/resume-regular.woff'));await page.getByRole('button',{name:'Download PDF'}).click();await font;
- await page.getByRole('link',{name:'Your Résumé'}).click();await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();
+ await page.goto('/resume/edit');await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();
  await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');
 });

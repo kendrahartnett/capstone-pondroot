@@ -1,0 +1,17 @@
+/* Radar adapted from Uiverse.io by mrhyddenn. MIT; see docs/THIRD_PARTY_NOTICES.md. */
+.pond-loading-overlay{border:0;background:transparent;color:#f6f5eb;overflow:visible;width:min(90vw,420px);padding:2rem;box-shadow:none;animation:pond-loading-enter .18s ease-out}
+.pond-loading-overlay::backdrop{background:#00170fce;backdrop-filter:blur(5px)}
+.pond-loading-content{text-align:center;display:grid;justify-items:center;gap:.8rem}.pond-loading-content p{margin:.5rem 0 0;font-size:1.15rem;font-weight:600}.pond-loading-content small{color:#d3e3d7;font-size:.95rem;line-height:1.5}
+.pond-radar{position:relative;width:150px;height:150px;background:transparent;border-radius:50%;box-shadow:25px 25px 75px #0008,0 0 35px #3a9c6130;border:1px solid #426e55;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pond-radar::before{content:'';position:absolute;inset:20px;border:1px dashed #65896b;border-radius:50%;box-shadow:inset -5px -5px 25px #0004,inset 5px 5px 35px #0004}
+.pond-radar::after{content:'';position:absolute;width:50px;height:50px;border-radius:50%;border:1px dashed #65896b;box-shadow:inset -5px -5px 25px #0004,inset 5px 5px 35px #0004}
+.pond-radar span{position:absolute;top:50%;left:50%;width:50%;height:100%;transform-origin:top left;animation:pond-radar-scan 2s linear infinite;border-top:1px dashed #b5ef16}
+.pond-radar span::before{content:'';position:absolute;inset:0;background:seagreen;transform-origin:top left;transform:rotate(-55deg);filter:blur(30px) drop-shadow(20px 20px 20px seagreen)}
+.pond-loading-inline .pond-radar{width:32px;height:32px}.pond-loading-inline .pond-radar::before{inset:5px}.pond-loading-inline .pond-radar::after{width:10px;height:10px}.pond-loading-inline .pond-loading-content{display:flex;text-align:left}.pond-loading-inline p{font-size:.9rem;margin:0}
+@keyframes pond-radar-scan{to{transform:rotate(360deg)}}@keyframes pond-loading-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.pond-radar span,.pond-loading-overlay{animation:none}.pond-radar span{transform:rotate(-30deg)}}
+@media print{.pond-loading-overlay,.pond-loading-inline{display:none!important}}
+
+.pond-loading-overlay{transition:opacity .15s,overlay .15s allow-discrete,display .15s allow-discrete}.pond-loading-overlay:not([open]){opacity:0}.pond-loading-overlay[open]{opacity:1}@starting-style{.pond-loading-overlay[open]{opacity:0}}@media(prefers-reduced-motion:reduce){.pond-loading-overlay{transition:none}}
+
+.pond-loading-content .pond-loading-cancel{background:transparent;color:#f6f5eb;border:1px solid #789182;border-radius:999px;padding:.4rem 1rem;min-height:44px;font-size:.9rem}
