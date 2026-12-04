@@ -1,7 +1,7 @@
 import {headers} from 'next/headers';
 import {redirect} from 'next/navigation';
-import {candidateAuth,candidateAuthConfigured,candidateSessionAccepted} from '../../../lib/candidate-auth';
+import {candidateSession} from '../../../lib/candidate-session';
 import Settings from './settings';
 
 export const dynamic='force-dynamic';
-export default async function Page(){if(!candidateAuthConfigured(process.env))redirect('/account');const session=await candidateAuth.api.getSession({headers:await headers()});if(!session?.user||!candidateSessionAccepted(session.user.emailVerified,process.env))redirect('/account');return <Settings name={session.user.name} email={session.user.email}/>;}
+export default async function Page(){const session=await candidateSession(await headers());if(!session?.user)redirect('/account');return <Settings name={session.user.name} email={session.user.email}/>;}

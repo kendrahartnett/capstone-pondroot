@@ -1,9 +1,5 @@
 import { z } from 'zod';
-import {
-  candidateAuth,
-  candidateAuthConfigured,
-  candidateSessionAccepted,
-} from '../../../../lib/candidate-auth';
+import { candidateSession } from '../../../../lib/candidate-session';
 import { candidatePool } from '../../../../lib/candidate-db';
 import { parseDraft } from '../../../resume/draft-file';
 
@@ -39,11 +35,8 @@ const save = z.discriminatedUnion('kind', [
 ]);
 
 async function owner(request: Request) {
-  if (!candidateAuthConfigured(process.env)) return null;
-  const session = await candidateAuth.api.getSession({ headers: request.headers });
-  return session?.user && candidateSessionAccepted(session.user.emailVerified, process.env)
-    ? session.user.id
-    : null;
+  const session = await candidateSession(request.headers);
+  return session?.user.id ?? null;
 }
 function sameOrigin(request: Request) {
   return request.headers.get('origin') === new URL(request.url).origin;
