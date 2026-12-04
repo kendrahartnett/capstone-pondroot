@@ -1,5 +1,9 @@
 # Pondroot phases and checkpoints
 
+## December 4, 2026 — managed integration CI correction
+
+The first managed-integration push run passed TypeScript, lint and formatting, then reported 216 passing tests, three failures and three skips. The failures were guest saved-work requests returning 500 in an environment without either auth configuration. The legacy session fallback now checks configuration before calling the disabled auth instance; unconfigured guest session lookup returns no session, and saved-work authorization remains 401. Added a regression asserting no identity/database lookup occurs when authentication is disabled. No test expectation was weakened. Publication and rerun evidence follow in the PR; the failed run is not counted as a pass.
+
 ## December 4, 2026 — main candidate flow connected locally
 
 The main `/account` Sign In/Create Account flow now uses the Neon SDK and native email-code verification modal; `/account/neon` redirects to it. Password recovery uses native email codes. Header/session controls, protected My Space/settings and saved-work authorization use the managed session. The existing `pondroot_candidate.account` table links managed subjects to stable saved-work owner IDs; there is no destructive migration, password-hash copy or résumé transfer. An existing user must prove both the verified managed identity and their original Pondroot password before linking. New managed users receive only the minimal application identity row. Linking is transactional, origin-checked, body-bounded and limited to five password attempts per 15-minute window using the existing database rate store. New legacy registrations/email requests are disabled when managed Auth is configured; previously issued legacy reset tokens remain supported. Email change is explicitly unavailable during the transition. Native account deletion cleanup is implemented but not live-tested.

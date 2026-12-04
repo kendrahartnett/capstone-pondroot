@@ -1,10 +1,11 @@
 import 'server-only';
 import {neonAuth,neonAuthConfigured} from './neon-auth-server';
 import {candidatePool} from './candidate-db';
-import {candidateAuth,candidateSessionAccepted} from './candidate-auth';
+import {candidateAuth,candidateAuthConfigured,candidateSessionAccepted} from './candidate-auth';
 
 export async function candidateSession(requestHeaders:Headers){
  if(!neonAuthConfigured()){
+  if(!candidateAuthConfigured(process.env))return null;
   const session=await candidateAuth.api.getSession({headers:requestHeaders});
   return session?.user&&candidateSessionAccepted(session.user.emailVerified,process.env)?session:null;
  }

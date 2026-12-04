@@ -4,7 +4,8 @@ export const runtime='nodejs';
 export const dynamic='force-dynamic';
 const handlers=neonAuth.handler();
 const unavailable=()=>Response.json({error:'Managed authentication is not configured.'},{status:503});
-export const GET=neonAuthConfigured()?handlers.GET:unavailable;
+export const GET=neonAuthConfigured()?handlers.GET:(request:Request)=>new URL(request.url).pathname.endsWith('/get-session')
+ ?Response.json(null,{headers:{'Cache-Control':'no-store'}}):unavailable();
 export async function POST(request:Request,context:Parameters<typeof handlers.POST>[1]){
  if(!neonAuthConfigured())return unavailable();
  const deleting=new URL(request.url).pathname.endsWith('/delete-user');
