@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { PostgresDialect } from 'kysely';
 import { candidatePool } from './candidate-db';
+import {candidateEmailDispatch} from './candidate-email-dispatch';
 
 // Candidate identity never uses Clerk's administrator instance or RN5 storage.
 export function candidateAuthConfigured(env: NodeJS.ProcessEnv) {
@@ -24,15 +25,30 @@ const database = configured && process.env.CANDIDATE_DATABASE_URL
 
 async function sendCandidateEmail(to: string, subject: string, url: string) {
   if (!configured || !production) return;
+  const dispatch=candidateEmailDispatch.getStore();
+  if(dispatch)dispatch.attempted=true;
   const target = new URL(url);
   if (target.origin !== new URL(process.env.BETTER_AUTH_URL!).origin) throw new Error('Invalid candidate email destination');
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.CANDIDATE_RESEND_API_KEY || process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.CANDIDATE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL, to: [to], subject, text: `Open this Pondroot link to continue / Abre este enlace de Pondroot para continuar:\n${url}\n\nIf you did not request this, ignore this message. / Si no solicitaste esto, ignora este mensaje.` }),
+    body: JSON.stringify({ from: process.env.CANDIDATE_FROM_EMAIL || process.env.CONTACT_FROM_EMAIL, to: [to], subject, text: `Open this Pondroot link to continue / Abre este enlace de Pondroot para continuar:\n${url}\n\nIf you did not request this, ignore this message. / Si no solicitaste esto, ignora este mensaje.`, html: candidateEmailHtml(subject,url) }),
     signal: AbortSignal.timeout(10000), cache: 'no-store',
   });
-  if (!response.ok) throw new Error(`Candidate email delivery failed: ${response.status}`);
+  if (!response.ok) {
+    const failure=await response.json().catch(()=>({}));
+    console.error('[Pondroot candidate email] rejected',response.status,typeof failure.name==='string'?failure.name:'provider_error');
+    throw new Error('Candidate email delivery was not accepted');
+  }
+  const receipt=await response.json().catch(()=>null);
+  if(!receipt?.id)throw new Error('Candidate email receipt missing');
+  if(dispatch)dispatch.accepted=true;
+}
+
+function candidateEmailHtml(subject:string,url:string){
+ const escape=(value:string)=>value.replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]!));
+ const reset=subject.includes('reset');
+ return `<div style="background:#001b14;padding:32px;font-family:Arial,sans-serif;color:#f6f4e9"><div style="max-width:480px;margin:auto"><p style="color:#b4ee21;font-size:28px;font-weight:bold">pondroot</p><h1 style="font-size:24px">${reset?'Reset your password / Restablece tu contraseña':'Verify your email / Verifica tu correo'}</h1><p>Your next chapter starts here. Follow this secure link to continue with Pondroot.</p><p>Tu próximo capítulo empieza aquí. Sigue este enlace seguro para continuar con Pondroot.</p><a href="${escape(url)}" style="display:inline-block;background:#b4ee21;color:#001b14;padding:14px 22px;border-radius:8px;font-weight:bold;text-decoration:none">${reset?'Reset My Password / Restablecer contraseña':'Verify My Email / Verificar mi correo'}</a><p style="font-size:13px;margin-top:24px">If the button does not work, copy this link / Si el botón no funciona, copia este enlace:</p><p style="overflow-wrap:anywhere;font-size:13px">${escape(url)}</p><p style="font-size:13px">If you did not request this, ignore this email. / Si no solicitaste esto, ignora este correo.</p></div></div>`;
 }
 
 export const candidateAuth = betterAuth({

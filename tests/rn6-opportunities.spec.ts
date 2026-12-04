@@ -4,6 +4,8 @@ import AxeBuilder from '@axe-core/playwright';
 test('Rooted Network shows an honest empty state and useful routes',async({page})=>{
  await page.goto('/');await page.getByRole('navigation',{name:'Main navigation'}).getByRole('link',{name:'Rooted Network'}).click();
  await expect(page).toHaveURL(/\/opportunities$/);
+ // Public meeting demos are enabled; explicitly withdraw fixtures to exercise the empty state.
+ await page.goto('/opportunities?demo=withdrawn');
  await expect(page.getByRole('heading',{name:'No openings to show yet.'})).toBeVisible();
  await expect(page.getByRole('link',{name:'Build my résumé'})).toHaveAttribute('href','/resume/start');
  expect(await page.getByRole('link',{name:'View opening'}).count()).toBe(0);
@@ -12,7 +14,7 @@ test('Rooted Network shows an honest empty state and useful routes',async({page}
 });
 
 test('Spanish empty state and keyboard navigation',async({page})=>{
- await page.goto('/opportunities');await page.getByRole('button',{name:'Español'}).click();
+ await page.goto('/opportunities?demo=withdrawn');await page.getByRole('button',{name:'Español'}).click();
  await expect(page.getByRole('heading',{name:'Aún no hay puestos para mostrar.'})).toBeVisible();
  await page.getByRole('link',{name:'Crear mi currículum'}).focus();
  await expect(page.getByRole('link',{name:'Crear mi currículum'})).toBeFocused();
