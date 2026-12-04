@@ -205,7 +205,10 @@ export async function POST(request: Request) {
       passesObviousClaimCheck(item.text, item.sourceFactIds.map((id) => byId.get(id)).join(' '));
     const safe = {
       ...output.data,
-      acknowledgment: output.data.acknowledgment && supported(output.data.acknowledgment) ? output.data.acknowledgment : undefined,
+      acknowledgment:
+        output.data.acknowledgment && supported(output.data.acknowledgment)
+          ? output.data.acknowledgment
+          : undefined,
       summary: output.data.summary && supported(output.data.summary) ? output.data.summary : null,
       skills: output.data.skills.filter(
         (item) =>

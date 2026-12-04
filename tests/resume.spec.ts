@@ -7,6 +7,7 @@ test('manual résumé keeps exact facts and has one clear review route',async({p
  await page.getByRole('button',{name:'Experience',exact:true}).click();await page.getByRole('button',{name:'Add experience',exact:true}).click();await page.getByLabel('Role or work',{exact:true}).fill('Housekeeping');await page.getByRole('button',{name:'Add task',exact:true}).click();await page.getByLabel('Task 1',{exact:true}).fill('Cleaned rooms and changed linens.');
  await page.getByLabel('Start date year').fill('2020');await page.getByLabel('Start date year').press('Tab');
  await expect(page.getByRole('button',{name:'Review my résumé'})).toHaveCount(1);await page.getByRole('button',{name:'Review my résumé'}).click();
+ await expect(page).toHaveURL(/\/resume\/preview$/,{timeout:15000});
  const preview=page.locator('.review-paper');await expect(preview).toContainText('Élodie Sample');await expect(preview).toContainText('GED');await expect(preview).toContainText('2020');await expect(preview).not.toContainText('January');await expect(preview).not.toContainText('certified');
  await page.getByRole('link',{name:'Continue to files and next steps'}).click();await expect(page.getByRole('button',{name:'Download PDF'})).toBeVisible();await expect(page.getByRole('button',{name:'Print résumé'})).toBeVisible();await expect(page.getByRole('button',{name:'Prepare PDF'})).toHaveCount(0);
  await page.getByRole('link',{name:'Your Résumé'}).click();await page.locator('.section-tabs').getByRole('button',{name:'Experience'}).click();await expect(page.getByLabel('Role or work',{exact:true})).toHaveValue('Housekeeping');
@@ -20,8 +21,8 @@ test('print media contains the résumé text instead of a blank page',async({pag
 });
 
 test('story notes stay out of résumé until chosen',async({page})=>{
- await page.route('**/api/discover-skills',route=>route.fulfill({json:{available:false}}));await page.goto('/resume/experience');await expect(page.getByRole('button',{name:'Use my words in my résumé'})).toBeDisabled();
- await page.getByLabel('Tell us a little about your experience').fill('Private synthetic task note');await page.getByRole('button',{name:'Use my words in my résumé'}).click();await page.getByRole('link',{name:'Your Experience'}).click();
- await page.getByText('Your story so far').click();await page.getByRole('button',{name:'Edit 1'}).click();await page.getByLabel('Edit example 1').fill('Updated synthetic task note');await page.getByRole('button',{name:'Save change'}).click();
+ await page.route('**/api/discover-skills',route=>route.fulfill({json:{available:false}}));await page.goto('/resume/experience');await expect(page.getByRole('button',{name:'Discover My Skills'})).toBeDisabled();
+ await page.getByLabel('Tell us a little about your experience').fill('Private synthetic task note');await page.getByRole('link',{name:'Write it myself',exact:true}).click();await page.getByRole('link',{name:'Your Experience'}).click();
+ await page.getByRole('button',{name:'Edit 1'}).click();await page.getByLabel('Edit example 1').fill('Updated synthetic task note');await page.getByRole('button',{name:'Save change'}).click();
  await page.getByRole('link',{name:'Your Résumé'}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await page.getByRole('button',{name:'Continue to Review'}).click();await expect(page.locator('.review-paper')).not.toContainText('Updated synthetic task note');
 });

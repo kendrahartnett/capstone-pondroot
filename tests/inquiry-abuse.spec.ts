@@ -15,7 +15,7 @@ async function contactHandler(){
  const globals=globalThis as typeof globalThis&{__query?:unknown;__notify?:unknown};
  globals.__query=(strings:TemplateStringsArray,values:unknown[])=>{const sql=strings.join('?');if(sql.includes('throttle_inquiry')){const hash=String(values[0]);const count=windows.get(hash)??0;if(count>=5)return [{allowed:false}];windows.set(hash,count+1);return [{allowed:true}];}submissions++;return [{reference:'synthetic-reference'}];};
  globals.__notify=async()=>{notifications++;return {delivered:true};};
- new Function('require','module','exports','process',bundle.outputFiles[0].text)(createRequire(__filename),compiled,compiled.exports,{env:{NODE_ENV:'test',AI_CLIENT_HASH_SECRET:'synthetic-secret',NETWORK_INTAKE_DATABASE_URL:'synthetic-db'}});
+ new Function('require','module','exports','process','fetch',bundle.outputFiles[0].text)(createRequire(__filename),compiled,compiled.exports,{env:{NODE_ENV:'test',AI_CLIENT_HASH_SECRET:'synthetic-secret',NETWORK_INTAKE_DATABASE_URL:'synthetic-db'}},async()=>{submissions++;notifications++;return new Response('{}',{status:200});});
  return {handler:compiled.exports,counts:()=>({submissions,notifications})};
 }
 
