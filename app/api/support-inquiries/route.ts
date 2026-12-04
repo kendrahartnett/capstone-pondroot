@@ -19,7 +19,7 @@ const schema = z
     ]),
     message: z.string().trim().min(10).max(1500),
     preferredContactMethod: z.string().trim().max(80),
-  website_confirm: z.unknown().optional(),
+    website_confirm: z.unknown().optional(),
     turnstileToken: z.string().max(2048).optional(),
   })
   .refine((data) => (data.responseRequested ? Boolean(data.email) : data.email === ''), {

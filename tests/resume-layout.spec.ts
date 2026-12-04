@@ -8,10 +8,7 @@ test('AI draft approval follows the preview',async({page})=>{
  });
  await page.goto('/resume/experience');
  await page.getByLabel('Tell us a little about your experience').fill('I cleaned rooms.');
- await page.getByRole('button',{name:'Use my words in my résumé'}).click();
- const paper=page.locator('.complete-draft .resume-paper');
- await expect(paper).toContainText('room cleaning experience',{timeout:15000});
- const action=page.locator('.complete-draft .discovery-actions');
- const paperBox=await paper.boundingBox();const actionBox=await action.boundingBox();
- expect(actionBox!.y).toBeGreaterThanOrEqual(paperBox!.y+paperBox!.height-2);
+ await page.getByRole('button',{name:'Discover My Skills',exact:true}).click();await page.getByRole('button',{name:'Build My Résumé with AI',exact:true}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await page.getByRole('button',{name:'Continue to Review'}).click();await expect(page).toHaveURL(/\/resume\/preview$/,{timeout:15000});
+ const paper=page.locator('.review-paper');await expect(paper).toContainText('room cleaning experience');
+ const action=page.locator('.review-approval');const paperBox=await paper.boundingBox();const actionBox=await action.boundingBox();expect(actionBox!.y).toBeGreaterThanOrEqual(paperBox!.y+paperBox!.height-2);
 });

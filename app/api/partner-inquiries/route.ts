@@ -24,7 +24,12 @@ const reply = (status: number, body: object) =>
 
 export async function POST(request: Request) {
   const intakeUrl = process.env.NETWORK_INTAKE_DATABASE_URL;
-  if (!inquiryIntakeConfigured(process.env, 'PARTNER') || !intakeUrl || !process.env.NETWORK_NOTIFICATION_DATABASE_URL || !contactNotificationConfigured(process.env))
+  if (
+    !inquiryIntakeConfigured(process.env, 'PARTNER') ||
+    !intakeUrl ||
+    !process.env.NETWORK_NOTIFICATION_DATABASE_URL ||
+    !contactNotificationConfigured(process.env)
+  )
     return reply(503, { error: 'Inquiries are not open yet.' });
   const origin = request.headers.get('origin');
   const expected = new URL(request.url).origin;
@@ -52,10 +57,14 @@ export async function POST(request: Request) {
       if (limit[0]?.allowed !== true)
         return reply(429, { error: 'Too many messages. Please try again in about an hour.' });
     }
-    const saved = await sql`SELECT pondroot_network.submit_partner_with_notification(${data.organizationName},${data.contactName},${data.workEmail},${data.website || null},${data.contactRole},${data.partnershipInterest},${data.message}) AS id`;
+    const saved =
+      await sql`SELECT pondroot_network.submit_partner_with_notification(${data.organizationName},${data.contactName},${data.workEmail},${data.website || null},${data.contactRole},${data.partnershipInterest},${data.message}) AS id`;
     const id = String(saved[0].id);
-    try { await processNextPartnerNotification(process.env, id); }
-    catch { /* Accepted inquiries remain queued for the scheduled retry. */ }
+    try {
+      await processNextPartnerNotification(process.env, id);
+    } catch {
+      /* Accepted inquiries remain queued for the scheduled retry. */
+    }
     return reply(202, { received: true });
   } catch {
     return reply(503, { error: 'Inquiry is temporarily unavailable.' });
