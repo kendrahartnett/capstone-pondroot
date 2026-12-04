@@ -10,6 +10,11 @@ test('provider schema excludes Anthropic unsupported constraints',()=>{
  for(const keyword of ['minimum','maximum','multipleOf','minLength','maxLength','maxItems'])expect(serialized).not.toContain(`"${keyword}"`);
 });
 function result(id:string){const w=(text:string)=>({text,sourceFactIds:[id]});return {summary:w(summary),skills:[{...w('Room cleaning'),category:'work' as const,explanation:'You described cleaning rooms.'},{...w('Attention to detail'),category:'power' as const,explanation:'You described careful room and linen work.'}],experiences:[{bullets:[w('Cleaned rooms and changed linens.')]}],education:[],training:[],unresolvedIssues:[]};}
+test('AI discovery permits at most eight skills across both categories',()=>{
+ const sample=result('fact');
+ expect(aiDraftSchema.safeParse({...sample,skills:Array.from({length:8},(_,index)=>sample.skills[index%2])}).success).toBe(true);
+ expect(aiDraftSchema.safeParse({...sample,skills:Array.from({length:9},(_,index)=>sample.skills[index%2])}).success).toBe(false);
+});
 async function story(page:Page){await page.goto('/resume/experience');await page.getByLabel('Tell us a little about your experience').fill('I cleaned rooms and changed linens.');}
 
 async function mock(page:Page){await page.route('**/api/discover-skills',route=>route.fulfill({json:route.request().method()==='GET'?{available:true}:result(route.request().postDataJSON().selectedFacts[0].factId)}));}
