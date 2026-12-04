@@ -16,6 +16,9 @@
   },
   "dependencies": {
     "@clerk/nextjs": "^7.10.10",
+    "@neon/auth": "^0.8.2",
+    "@neon/config": "^1.14.17",
+    "@neon/env": "^2.1.20",
     "@neon/functions": "0.11.0",
     "@neondatabase/serverless": "1.2.1",
     "@pdf-lib/fontkit": "^1.1.1",

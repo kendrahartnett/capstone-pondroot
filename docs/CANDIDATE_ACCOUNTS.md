@@ -1,5 +1,13 @@
 # Candidate accounts and My Space
 
+## Managed Auth transition — local review, December 4
+
+The current local branch routes the main account UI through Neon's managed Better Auth SDK and native verification codes. Production deployment is pending owner review. New settings required at eventual activation are `NEON_AUTH_BASE_URL` (the candidate branch's managed Auth URL) and `NEON_AUTH_COOKIE_SECRET` (a server-only random secret of at least 32 characters). Preserve `CANDIDATE_DATABASE_URL` and its restricted role; do not replace it with the owner connection or an AI/network database. Do not publish the cookie secret or local environment files.
+
+Saved résumés, skills and progress remain in `pondroot_candidate` with their original foreign keys. `account.providerId='neon-managed'` stores the link between the managed subject (`accountId`) and the stable application owner (`userId`). Existing users activate their managed sign-in with the same email, verify the Neon code, then prove their original Pondroot password once before this link is created. The server verifies the credential hash; it does not copy it into Neon. A verified email match alone never authorizes access to existing saved work. New users get a minimal application owner record and a managed account link without uploading guest résumés. The link operation uses a transaction/advisory lock, same-origin check, bounded JSON body and database-backed password-attempt limit. It neither changes résumé ownership nor deletes old credentials.
+
+Account email changes are unavailable during this transition. Old reset tokens remain usable through their legacy callback; new password recovery uses Neon email codes. Native account deletion is wired to remove linked application records only after the managed deletion succeeds; live deletion/recovery and actual owner-password linking remain acceptance checks. No live résumé write/delete or identity migration was performed for local verification. Neon shared SMTP was tested with the owner's inbox; production requires the reviewed SMTP configuration described in Neon's production checklist. The older dated operational notes below remain historical context.
+
 December 2, 2026. This is Pondroot's optional candidate identity and saving service. It uses Better Auth and a dedicated Neon project (`pondroot-candidate-accounts`, `summer-brook-63550482`), separate from Clerk administrator identity, RN5 partner records, AI budget data and impact contacts. Guest discovery, AI résumé help, local draft files, PDF and print remain available without an account.
 
 ## Candidate experience

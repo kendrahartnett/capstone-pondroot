@@ -1,3 +1,1 @@
-import { createAuthClient } from 'better-auth/react';
-
-export const candidateAuthClient = createAuthClient({ basePath: '/api/candidate-auth' });
+export {neonAuthClient as candidateAuthClient} from './neon-auth-client';
