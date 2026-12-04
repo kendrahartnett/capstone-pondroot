@@ -5,10 +5,10 @@ import {transpileModule,ModuleKind} from 'typescript';
 
 test('unconfigured authentication denies access without touching either identity database',async()=>{
  const source=transpileModule(readFileSync('lib/candidate-session.ts','utf8'),{compilerOptions:{module:ModuleKind.CommonJS}}).outputText;
- const module={exports:{} as {candidateSession:(headers:Headers)=>Promise<unknown>}};
+ const compiled={exports:{} as {candidateSession:(headers:Headers)=>Promise<unknown>}};
  const mock=(name:string)=>name==='server-only'?{}:name.includes('neon-auth-server')?{neonAuthConfigured:()=>false}:name==='./candidate-auth'?{candidateAuthConfigured:()=>false,candidateAuth:{api:{getSession:()=>{throw new Error('Must not query disabled auth');}}}}:name.includes('candidate-db')?{candidatePool:()=>{throw new Error('Must not connect');}}:{};
- new Function('require','module','exports',source)(mock,module,module.exports);
- expect(await module.exports.candidateSession(new Headers())).toBeNull();
+ new Function('require','module','exports',source)(mock,compiled,compiled.exports);
+ expect(await compiled.exports.candidateSession(new Headers())).toBeNull();
 });
 
 test('managed identity needs verification and original password before existing work is linked',async()=>{
