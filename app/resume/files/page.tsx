@@ -69,7 +69,6 @@ export default function FilesPage() {
       <div className="review-next">
         <Link href="/resume/preview">{t('Back to review', 'Volver a revisión')}</Link>
         <Link href="/resume/edit">{t('Edit my résumé', 'Editar mi currículum')}</Link>
-        <Link href="/account?create=1">{t('Create an account to save online', 'Crear una cuenta para guardar en línea')}</Link>
       </div>
     </main>
   );
