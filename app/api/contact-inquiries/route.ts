@@ -3,7 +3,6 @@ import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
 import { inquiryIntakeConfigured } from '../../../lib/rn5-release';
 import { contactNotificationConfigured } from '../../../lib/rn5-release';
-import { processNextContactNotification } from '../../../lib/contact-notification';
 import { clientHash, verifyTurnstile } from '../../../lib/inquiry-abuse';
 export const runtime = 'nodejs';
 const schema = z
@@ -13,7 +12,7 @@ const schema = z
     responseRequested: z.boolean(),
     category: z.enum(['general', 'feedback', 'technical', 'partnership', 'other']),
     message: z.string().trim().min(10).max(1500),
-  website_confirm: z.unknown().optional(),
+    website_confirm: z.unknown().optional(),
     turnstileToken: z.string().max(2048).optional(),
   })
   .refine((data) => (data.responseRequested ? Boolean(data.email) : data.email === ''), {
@@ -58,18 +57,28 @@ export async function POST(request: Request) {
       return reply(503, { error: 'Contact inquiry is temporarily unavailable.' });
     }
   }
-  let reference: string;
+  const reference = crypto.randomUUID();
   try {
-    const rows =
-      await sql`SELECT pondroot_network.submit_general_contact_with_notification(${data.name},${data.email},${data.responseRequested},${data.category},${data.message}) AS reference`;
-    reference = String(rows[0].reference);
+    const delivered = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json',
+        'Idempotency-Key': `pondroot-contact-${reference}`,
+      },
+      body: JSON.stringify({
+        from: process.env.CONTACT_FROM_EMAIL,
+        to: [process.env.CONTACT_TO_EMAIL],
+        ...(data.email ? { reply_to: data.email } : {}),
+        subject: `Pondroot contact: ${data.category}`,
+        text: `Name: ${data.name || 'Not provided'}\nEmail: ${data.email || 'No reply requested'}\nSubject: ${data.category}\n\n${data.message}`,
+      }),
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!delivered.ok)
+      return reply(503, { error: 'Email delivery was not accepted. Please try again.' });
   } catch {
-    return reply(503, { error: 'Contact inquiry is temporarily unavailable.' });
+    return reply(503, { error: 'Email delivery is temporarily unavailable.' });
   }
-  let notificationDelivered = false;
-  try {
-    notificationDelivered = (await processNextContactNotification(request.url, process.env))
-      .delivered;
-  } catch {}
-  return reply(202, { received: true, reference, notificationDelivered });
+  return reply(202, { received: true, reference, notificationDelivered: true });
 }
