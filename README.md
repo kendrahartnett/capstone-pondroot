@@ -64,3 +64,5 @@ The first release is intended to help people **prepare and connect**: discover s
 Pondroot was founded, authored, and created by its product owner as a capstone project for the **Next Chapter AI Augmented Builders Apprenticeship**.
 
 For detailed phase status, privacy and security architecture, known limits, and project documents, see the [roadmap and project details](docs/ROADMAP.md).
+
+My Space dashboard enhancements and manual application tracking are currently in local review, with an unapplied additive migration. They are not yet production features; see [candidate account implementation and release dependencies](docs/CANDIDATE_ACCOUNTS.md).

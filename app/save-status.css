@@ -1,0 +1,2 @@
+.save-status{display:inline-flex;align-items:center;gap:.35rem;min-height:24px;margin:.4rem 0;font-size:.78rem;line-height:1.4;color:#d7dfc9}
+.save-status[data-state=saving]{color:#e6f6b8}.save-status[data-state=saved]{color:#c9ed9d}.save-status[data-state=unsaved]{color:#f0dfb2}.save-status[data-state=error]{color:#ffdbbd}

@@ -1,6 +1,43 @@
 # Candidate accounts and My Space
 
-## Managed Auth transition — local review, December 4
+## My Space journey enhancement — local review, December 4
+
+Branch: `codex/my-space-journey`. The owner reviewed the local implementation and approved commit/push. Production activation and the application migration remain pending. The existing managed Better Auth identity bridge, candidate database connection, résumé format and explicit online-save boundary are retained.
+
+### Implemented for review
+- Personalized bento dashboard and an original SVG plant/root visualization. Five milestones use recorded saved résumé, confirmed skill, document review, preparation activity and resource progress only. Percentages measure preparation, never employer assessments.
+- Save to My Space dialogs in editor, whole-résumé review and files. Guests see optional account links and editable-file fallback. Authenticated users name the résumé, explicitly save, update the opened cloud version, or choose a new copy. No auth/navigation step uploads work. Autosave restoration is also offered on My Space, still for at most 24 hours.
+- File cards with last update, edit, PDF route, rename, duplicate and confirmed deletion. Reopened AI content still requires whole-résumé review. The PDF action routes through the existing review/email-download flow rather than bypassing it.
+- Expandable confirmed Power/Work Skills with explanation, edit, remove and explicit use in the current résumé. Skill edits compare the original saved values, rejecting concurrent changes.
+- A manual application tracker with six statuses, date applied, follow-up date, optional HTTP(S) listing link, notes, optional saved résumé and filters. Follow-ups are shown in the dashboard only; no email reminders or employer contacts are sent. No status is automatic.
+- Real published opportunities only in My Space. A reviewed opening can be saved as Interested in the tracker, then manually updated. Server revalidates live publication and rejects fixtures. Saved records may outlast the opening and are not a promise it remains available. Matching/notifications/profile sharing/introductions remain future work.
+- The former public meeting demo is now limited to explicit local/preview environments under the owner's latest instruction.
+
+### Returning-user clarity (same local branch)
+- One recommended next action appears above the growth card: save current edits, view a recorded follow-up due today/earlier, continue the most recently updated résumé, or start strengths discovery/résumé creation when no résumé is saved.
+- The most recently updated file is shown first. Other résumés, the milestone list, skill explanations, document status editing, preparation checkboxes and application filters expand only when requested. No saved records are hidden from those controls or discarded.
+- A recorded next follow-up appears near the top and at the beginning of Applications. Its date is the user's own entry; no notifications are sent.
+- Save status separates unsaved edits, active saving, confirmed save and unconfirmed/error states. The saved content revision is in React memory only and resets with the résumé session; no automatic upload or new browser-persistence field was introduced. The synthetic preview explicitly labels its in-memory changes.
+- Short, dismissible milestone messages appear after confirmed actions. The plant respects reduced motion, and no celebration is counted as employment or a hiring assessment.
+
+### Storage and release dependency
+The approved candidate project remains `pondroot-candidate-accounts` (`summer-brook-63550482`, branch `main`, database `pondroot`). Read-only verification found the existing résumé table and the runtime role's existing résumé permissions; the application table does **not** yet exist.
+
+`db/candidate-applications.sql` is an additive migration for two tables: `candidate_application` and its per-account mutation counter. It has **not** been applied. First verify an isolated test branch and obtain approval for migration verification; production application separately requires explicit owner approval. Apply with the direct schema-owner connection, never the runtime URL or another Pondroot database. Do not change candidate identity records or migrate users.
+- Both tables reference the stable application owner with ON DELETE CASCADE. An associated résumé deletion sets that optional link to NULL.
+- Existing runtime role gets only SELECT/INSERT/UPDATE/DELETE on the new account-owned tables. PUBLIC receives none; no browser DB credentials are introduced.
+- Each application query scopes to the verified session owner. Linked résumé must belong to that owner. Updates/deletes compare revisions. Account lock enforces 100 records and mutation limits of 30/minute and 500/UTC day.
+- HTTP(S) links are validated without embedded credentials. Notes are bounded to 1,500 characters; users are instructed to omit private history and identification information.
+- New APIs fail unavailable if the migration is absent. Résumé, skill and progress services remain independent.
+- No new environment variable is needed. Preserve `CANDIDATE_DATABASE_URL`, `NEON_AUTH_BASE_URL` and `NEON_AUTH_COOKIE_SECRET`. Real opportunities still need the existing publication flags and restricted `NETWORK_PUBLIC_DATABASE_URL`.
+- Rollback: deploy the prior code without dropping new tables or deleting user records.
+
+### Preview and verification
+`/my-space/preview` is development-only; production returns 404. Its synthetic account is labeled and mutations stay in component memory. It is a design preview, not evidence of authenticated Neon persistence. Refresh resets that preview. Opening a synthetic résumé in the editor requires a user action; no demo information is silently uploaded.
+
+TypeScript, lint and a production build passed during this implementation. The owner selected TypeScript/lint/build verification only. No browser automation, screenshots, mocked runtime suite, migration application, live save round trip, provider emails or paid AI evaluation was run. Required follow-up acceptance: real sign-in and save/reopen; cross-account denial for read/update/delete and résumé association; stale revision conflicts; concurrent storage caps; mutation rate limits; cascade deletion; keyboard/mobile/Spanish review; and isolated migration/grant verification. These remain pending, not passed.
+
+## Managed Auth transition — historical checkpoint, December 4
 
 The current local branch routes the main account UI through Neon's managed Better Auth SDK and native verification codes. Production deployment is pending owner review. New settings required at eventual activation are `NEON_AUTH_BASE_URL` (the candidate branch's managed Auth URL) and `NEON_AUTH_COOKIE_SECRET` (a server-only random secret of at least 32 characters). Preserve `CANDIDATE_DATABASE_URL` and its restricted role; do not replace it with the owner connection or an AI/network database. Do not publish the cookie secret or local environment files.
 
