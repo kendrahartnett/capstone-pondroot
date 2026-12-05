@@ -1,0 +1,42 @@
+// Focused server-only verification. No browser, provider, email or database calls.
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const directory=await mkdtemp(join(tmpdir(),'pondroot-profile-'));
+let count=0;
+const check=(label,fn)=>{fn();count++;console.log('PASS '+label);};
+const state={session:{user:{id:'synthetic-owner'}},calls:[],results:[],released:0};
+globalThis.__profileCheck=state;
+try{
+ await build({entryPoints:['lib/employment-profile.ts'],outfile:join(directory,'schema.mjs'),bundle:true,platform:'node',format:'esm'});
+ const {employmentProfileSchema,profileSaveSchema,emptyEmploymentProfile,shareableProfile,resumeProfileContent}=await import(pathToFileURL(join(directory,'schema.mjs')));
+ check('private defaults and empty preview',()=>{const p=emptyEmploymentProfile();assert.equal(p.sharing,'off');assert.deepEqual(p.scope,[]);assert.deepEqual(shareableProfile(p),{});});
+ check('explicit confirmation, max eight skills, strict sharing fields',()=>{const p=emptyEmploymentProfile();assert.equal(profileSaveSchema.safeParse({profile:p,revision:0,confirmed:false}).success,false);assert.equal(employmentProfileSchema.safeParse({...p,scope:['unknown']}).success,false);assert.equal(employmentProfileSchema.safeParse({...p,skills:Array.from({length:9},()=>({name:'Teamwork',category:'power',explanation:'Helped teammates.'}))}).success,false);assert.equal(employmentProfileSchema.safeParse({...p,resumeId:'00000000-0000-4000-8000-000000000001'}).success,false);});
+ check('preview excludes unselected contact and private fields',()=>{const p={...emptyEmploymentProfile(),name:'Synthetic Candidate',contact:'private@example.invalid',scope:['name']};assert.deepEqual(shareableProfile(p),{name:'Synthetic Candidate'});});
+ check('pending or stale AI wording never imports',()=>{const pending={id:'text',text:'Unsupported credential',included:true,origin:'ai',sourceRefs:[{factId:'fact',factRevision:1}],review:{state:'needs_review',reviewedContentRevision:null}};const draft={introduction:pending,experiences:[],education:[],training:[],sourceFacts:[]};assert.equal(resumeProfileContent(draft).summary,'');draft.introduction={...pending,review:{state:'accepted',reviewedContentRevision:1}};assert.equal(resumeProfileContent(draft).summary,'');draft.sourceFacts=[{id:'fact',revision:1}];assert.equal(resumeProfileContent(draft).summary,pending.text);});
+ check('explicit import review can propose AI wording only with current evidence',()=>{const item={id:'text',text:'Cleaned guest rooms.',included:true,origin:'ai',sourceRefs:[{factId:'fact',factRevision:1}],review:{state:'needs_review',reviewedContentRevision:null}};const draft={introduction:item,experiences:[],education:[],training:[],sourceFacts:[{id:'fact',revision:1}]};assert.equal(resumeProfileContent(draft).summary,'');assert.equal(resumeProfileContent(draft,true).summary,item.text);draft.sourceFacts=[];assert.equal(resumeProfileContent(draft,true).summary,'');});
+ await build({entryPoints:['app/api/candidate/employment-profile/route.ts'],outfile:join(directory,'route.mjs'),bundle:true,platform:'node',format:'esm',plugins:[{name:'no-live-dependencies',setup(builder){builder.onResolve({filter:/lib\/candidate-(session|db)$/},args=>({path:args.path,namespace:'mock'}));builder.onLoad({filter:/.*/,namespace:'mock'},args=>({contents:args.path.endsWith('candidate-session')?'export async function candidateSession(){return globalThis.__profileCheck.session;}':`export function candidatePool(){const s=globalThis.__profileCheck;const query=async(sql,values)=>{s.calls.push({sql,values});if(sql==='BEGIN'||sql==='COMMIT'||sql==='ROLLBACK'||sql.includes('pg_advisory_xact_lock'))return {rowCount:0,rows:[]};if(!s.results.length)throw new Error('Unexpected query');return s.results.shift();};return {query,connect:async()=>({query,release:()=>s.released++})};}` }));}}]});
+ const {GET,POST}=await import(pathToFileURL(join(directory,'route.mjs')));
+ const request=(body,origin='https://pondroot.test')=>new Request('https://pondroot.test/api/candidate/employment-profile',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+ const payload={profile:emptyEmploymentProfile(),revision:0,confirmed:true};
+ delete process.env.PONDROOT_EMPLOYMENT_PROFILE_ENABLED;
+ assert.equal((await GET(new Request('https://pondroot.test'))).status,503);assert.equal(state.calls.length,0);count++;console.log('PASS default-off gate does not touch database');
+ process.env.PONDROOT_EMPLOYMENT_PROFILE_ENABLED='true';
+ state.session=null;assert.equal((await POST(request(payload))).status,401);state.session={user:{id:'synthetic-owner'}};assert.equal((await POST(request(payload,'https://evil.test'))).status,403);assert.equal(state.calls.length,0);count++;console.log('PASS unauthenticated and cross-origin writes rejected');
+ assert.equal((await POST(request({...payload,confirmed:false}))).status,400);assert.equal(state.calls.length,0);count++;console.log('PASS unconfirmed data cannot save');
+ state.results=[{rows:[{user_id:'synthetic-owner'}],rowCount:1},{rowCount:0,rows:[]}];
+ assert.equal((await POST(request({...payload,profile:{...payload.profile,resumeId:'00000000-0000-4000-8000-000000000001',resumeRevision:1}}))).status,400);assert.ok(state.calls.find(q=>q.sql.includes('SELECT revision')&&q.sql.includes('user_id=$2')&&q.values[1]==='synthetic-owner'));count++;console.log('PASS cross-account résumé selection rejected with owner-bound query');
+ state.results=[{rows:[{user_id:'synthetic-owner'}],rowCount:1},{rowCount:1,rows:[{revision:2}]}];assert.equal((await POST(request({...payload,profile:{...payload.profile,resumeId:'00000000-0000-4000-8000-000000000001',resumeRevision:1}}))).status,409);count++;console.log('PASS changed résumé requires new review');
+ state.results=[{rowCount:1,rows:[{}]},{rowCount:0,rows:[]},{rowCount:0,rows:[]}];assert.equal((await POST(request({...payload,revision:2}))).status,409);count++;console.log('PASS concurrent profile edit reports conflict');
+ state.results=[{rowCount:1,rows:[{}]},{rowCount:1,rows:[{revision:1}]},{rowCount:1,rows:[]}];const saved=await POST(request(payload));assert.equal(saved.status,200);assert.equal((await saved.json()).deliveryEnabled,false);count++;console.log('PASS private save records a minimal event and never enables delivery');
+ state.results=[{rowCount:0,rows:[]}];assert.equal((await POST(request(payload))).status,429);count++;console.log('PASS mutation rate limit enforced');
+ state.results=[{rows:[{profile:emptyEmploymentProfile(),revision:1}],rowCount:1}];assert.equal((await GET(new Request('https://pondroot.test'))).status,200);assert.ok(state.calls.at(-1).sql.includes('WHERE user_id=$1'));assert.deepEqual(state.calls.at(-1).values,['synthetic-owner']);count++;console.log('PASS profile reads are owner-scoped');
+ state.calls=[];state.results=[{rowCount:1,rows:[{}]},{rowCount:1,rows:[{revision:8}]},{rowCount:1,rows:[]}];
+ const revoked=await POST(request({action:'privacy',sharing:'withdrawn'}));assert.equal(revoked.status,200);assert.equal((await revoked.json()).revision,8);assert.ok(!state.calls.some(q=>q.sql.includes('SELECT revision')));assert.ok(state.calls.some(q=>q.sql.includes('jsonb_set')&&q.sql.includes('WHERE user_id=$2')&&q.values[1]==='synthetic-owner'));count++;console.log('PASS revocation is owner-scoped and independent of stale résumé/profile versions');
+ state.results=[{rowCount:1,rows:[{}]},{rowCount:0,rows:[]}];assert.equal((await POST(request({action:'privacy',sharing:'paused'}))).status,404);count++;console.log('PASS privacy action cannot create or expose another profile');
+ state.calls=[];state.results=[];assert.equal((await POST(request(payload))).status,503);assert.ok(state.calls.some(q=>q.sql==='ROLLBACK'));count++;console.log('PASS failed transaction rolls back without exposing private details');
+ console.log(`${count} focused checks passed. No live services used.`);
+}finally{delete globalThis.__profileCheck;await rm(directory,{recursive:true,force:true});}

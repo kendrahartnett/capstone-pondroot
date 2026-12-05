@@ -1,5 +1,11 @@
 # Pondroot phases and checkpoints
 
+## December 4, 2026 — PR #46 accepted; RN7.1 local implementation
+
+PR #46 is merged as `c876141`. The additive application-tracking migration was applied after verifying `pondroot-candidate-accounts` / `main` / `pondroot` and validating on a schema-only branch. Runtime grants and rollback-only synthetic storage checks passed; all eight existing accounts and four saved résumés remained unchanged. The owner confirmed that My Space/saved résumés load and a production application remains saved after refreshing.
+
+RN7 begins on `codex/rn7-employment-profile` with private profile preparation, reviewed saved-résumé reuse, up to eight chosen confirmed skills, employment preferences, granular potential-sharing scope, a private preview and persisted pause/withdraw actions. The additive profile migration passed on a new schema-only branch; production was not changed. Server checks cover ownership, explicit confirmation, same origin, strict input limits, rate limiting and revision conflicts. Real employer sharing/delivery remain absent and disabled. See [RN7 implementation and remaining gates](RN7.md). The owner reviewed and approved the simplified five-part local preview, then authorized commit/push and CI verification. Production profile activation and employer sharing remain unapproved. Publication and CI evidence will be recorded in the PR. The extended frozen AI evaluation remains owner-deferred, not passed; independent accessibility and five-user sessions remain pending.
+
 ## December 4, 2026 — managed integration CI correction
 
 The first managed-integration push run passed TypeScript, lint and formatting, then reported 216 passing tests, three failures and three skips. The failures were guest saved-work requests returning 500 in an environment without either auth configuration. The legacy session fallback now checks configuration before calling the disabled auth instance; unconfigured guest session lookup returns no session, and saved-work authorization remains 401. Added a regression asserting no identity/database lookup occurs when authentication is disabled. No test expectation was weakened. Publication and rerun evidence follow in the PR; the failed run is not counted as a pass.
