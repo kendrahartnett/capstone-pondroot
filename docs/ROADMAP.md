@@ -27,7 +27,7 @@ Production AI-assisted résumé creation and voice are active. The product owner
 | RN4 — Employment preparation | Complete for approved content | Bilingual application, ATS, document and written-interview guidance live; external resources remain subject to review |
 | RN5 — Partnership foundation | Development/preview foundation; production activation incomplete | Protected admin and private records have development evidence; production admin and public inquiry intake remain off |
 | RN6 — Opportunity discovery | Public empty-state browse complete; real listings pending | No verified employer opening has been published; fictional demo is preview-only |
-| RN7 — Candidate connections | Planned | Profiles, matching and introductions are not active |
+| RN7 — Candidate connections | RN7.1 private profile and preference implementation in local review | No production profile activation, matching, employer access or introductions; see [RN7 checkpoint](RN7.md) |
 
 Candidate email/password authentication and **My Space** are deployed in Production through [PR #29](https://github.com/kendrahartnett/capstone-pondroot/pull/29). The product owner confirmed successful email verification in Production on December 2, 2026. Password recovery and an authenticated Production saved-work round trip remain unchecked. See [candidate account operations](CANDIDATE_ACCOUNTS.md). The private Clerk admin path remains separate from candidate identity.
 

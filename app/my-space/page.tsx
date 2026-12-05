@@ -11,5 +11,5 @@ export default async function Page(){
  const session=await candidateSession(await headers());
  if(!session?.user)redirect('/account');
  const inventory=await getInventory();
- return <MySpace name={session.user.name} email={session.user.email} opportunities={inventory.state==='ready'?inventory.items.filter(item=>!item.demo):[]} opportunitiesUnavailable={inventory.state==='unavailable'}/>;
+ return <MySpace employmentProfileEnabled={process.env.PONDROOT_EMPLOYMENT_PROFILE_ENABLED==='true'} name={session.user.name} email={session.user.email} opportunities={inventory.state==='ready'?inventory.items.filter(item=>!item.demo):[]} opportunitiesUnavailable={inventory.state==='unavailable'}/>;
 }
