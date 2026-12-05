@@ -2,7 +2,7 @@
 import {LoadingOverlay} from '../loading-overlay';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
-import {candidateAuthClient} from '../../lib/candidate-auth-client';
+import {SaveToSpace} from './save-to-space';
 import {hasAi} from './ai-draft';
 import {useResume} from './provider';
 import {resumeBlocks,type ResumeBlock} from './export-model';
@@ -13,7 +13,6 @@ import {useLanguage,useText} from '../language';
 export function ResumePaper({blocks}:{blocks:ResumeBlock[]}){return <div className="resume-paper output-paper">{blocks.map((b,i)=>b.kind==='name'?<h2 key={i}>{b.text}</h2>:b.kind==='heading'?<h3 key={i}>{b.text}</h3>:<p className={b.edit==='Contact'?'paper-contact':b.kind==='bullet'?'paper-bullet':b.emphasis?'paper-entry-title':'paper-body'} key={i}>{b.kind==='bullet'?'• ':''}{b.text}</p>)}</div>;}
 
 export function FileActions(){
- const {data:session,isPending}=candidateAuthClient.useSession();
  const {draft,generation,isCurrent,reviewed}=useResume();const {es}=useLanguage();const t=useText();
  const [pdf,setPdf]=useState<{blob:Blob;revision:number;language:'en'|'es'}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),operation=useRef(0),printUrls=useRef<string[]>([]);
@@ -52,7 +51,7 @@ export function FileActions(){
   <h2>{t('Your résumé files','Archivos de tu currículum')}</h2>
   <p>{t('Check the résumé above. Print needs no email. Download asks for an email.','Revisa el currículum de arriba. Imprimir no requiere correo. Descargar pide un correo.')}</p>
   <div className="file-buttons"><AnimatedButton ref={trigger} type="button" disabled={busy||!ready} onClick={downloadPdf}>{busy?t('Preparing PDF…','Preparando PDF…'):t('Download PDF','Descargar PDF')}</AnimatedButton><button className="file-print-secondary" type="button" disabled={busy||!ready} onClick={()=>void printPdf()}>{t('Print résumé','Imprimir currículum')}</button></div>
-  {!isPending&&<div className="files-online">{session?.user?<><p>{t('Save a private copy in My Space. You choose when to save online.','Guarda una copia privada en Mi espacio. Tú decides cuándo guardar en línea.')}</p><Link href="/my-space">{t('Save online in My Space','Guardar en línea en Mi espacio')} →</Link></>:<><p>{t('Create an account to save your résumé online and access it later.','Crea una cuenta para guardar tu currículum en línea y acceder después.')}</p><Link href="/account?create=1">{t('Create an account','Crear una cuenta')} →</Link></>}</div>}
+  <SaveToSpace/>
   <LoadingOverlay active={busy} message={t('Preparing your résumé…','Preparando tu currículum…')}/><p role="status">{message}</p>
   <details><summary>{t('Where will my file go?','¿Dónde estará mi archivo?')}</summary><p>{t('Look in Downloads or Files on your device. Attach the PDF where the employer asks. Attaching a file does not submit your application.','Busca en Descargas o Archivos en tu dispositivo. Adjunta el PDF donde lo pida el empleador. Adjuntar un archivo no envía la solicitud.')}</p><p>{t('Open the clean PDF and use its print control. Your browser may open it in a new tab or download it.','Abre el PDF limpio y usa el control de impresión del visor. El navegador puede abrirlo en otra pestaña o descargarlo.')}</p></details>
   <DownloadDialog dialog={dialog} trigger={trigger} blob={currentPdf?.blob??null} isCurrent={()=>ready&&!!currentPdf&&isCurrent(draft,generation)} onMessage={setMessage}/>

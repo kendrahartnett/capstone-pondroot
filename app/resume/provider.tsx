@@ -45,6 +45,8 @@ type Session = {
   rememberConfirmedSkills: (skills: ConfirmedSkill[]) => void;
   cloudResumeId: string | null;
   setCloudResumeId: (id: string | null) => void;
+  cloudSavedContentRevision: number | null;
+  setCloudSavedContentRevision: (revision: number | null) => void;
   cloudResumeRevision: number | null;
   setCloudResumeRevision: (revision: number | null) => void;
 };
@@ -65,6 +67,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
   const [pendingAnswer, setPendingAnswer] = useState('');
   const [confirmedSkills, setConfirmedSkills] = useState<ConfirmedSkill[]>([]);
   const [cloudResumeId, setCloudResumeId] = useState<string | null>(null);
+  const [cloudSavedContentRevision, setCloudSavedContentRevision] = useState<number | null>(null);
   const [cloudResumeRevision, setCloudResumeRevision] = useState<number | null>(null);
   const [generation, setGeneration] = useState(0);
   const live = useRef<{ draft: Draft | null; generation: number }>({ draft: null, generation: 0 });
@@ -128,6 +131,7 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
     setConfirmedSkills([]);
     setCloudResumeId(null);
     setCloudResumeRevision(null);
+    setCloudSavedContentRevision(null);
   }
   function clear() {
     const storage = browserStorage();
@@ -215,6 +219,8 @@ export function ResumeProvider({ children }: { children: ReactNode }) {
         rememberConfirmedSkills: (skills) => setConfirmedSkills(skills),
         cloudResumeId,
         setCloudResumeId,
+        cloudSavedContentRevision,
+        setCloudSavedContentRevision,
         cloudResumeRevision,
         setCloudResumeRevision,
       }}
@@ -240,7 +246,7 @@ function RecoveryPrompt({
 }) {
   const path = usePathname();
   const t = useText();
-  if (!candidate || !path.startsWith('/resume')) return null;
+  if (!candidate || !(path.startsWith('/resume') || path.startsWith('/my-space'))) return null;
   return (
     <section
       className="resume-recovery"

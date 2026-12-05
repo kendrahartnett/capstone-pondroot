@@ -23,6 +23,16 @@ const save = z.discriminatedUnion('kind', [
     draft: z.string().min(1).max(1048576),
   }),
   z.strictObject({ kind: z.literal('skill'), skill }),
+  z.strictObject({
+    kind: z.literal('skill_update'),
+    id: z.uuid(),
+    skill,
+    expected: z.strictObject({
+      name: z.string().max(120),
+      category: z.enum(['power', 'work']),
+      explanation: z.string().max(500),
+    }),
+  }),
   z.strictObject({ kind: z.literal('skills'), skills: z.array(skill).min(1).max(30) }),
   z.strictObject({
     kind: z.literal('progress'),
@@ -119,17 +129,51 @@ export async function POST(request: Request) {
             : 'Saved résumé not found.',
         });
       }
-      const count = await db.query(
-        'SELECT count(*)::int AS count FROM pondroot_candidate.candidate_resume WHERE user_id=$1',
-        [userId]
-      );
-      if (count.rows[0].count >= 20)
-        return reply(409, { error: 'Delete an older saved résumé before adding another.' });
+      const client = await db.connect();
+      try {
+        await client.query('BEGIN');
+        await client.query('SELECT pg_advisory_xact_lock(hashtext($1))', [userId]);
+        const count = await client.query(
+          'SELECT count(*)::int AS count FROM pondroot_candidate.candidate_resume WHERE user_id=$1',
+          [userId]
+        );
+        if (count.rows[0].count >= 20) {
+          await client.query('ROLLBACK');
+          return reply(409, { error: 'Delete an older saved résumé before adding another.' });
+        }
+        const result = await client.query(
+          'INSERT INTO pondroot_candidate.candidate_resume(id,user_id,title,draft) VALUES($1,$2,$3,$4) RETURNING id,revision',
+          [crypto.randomUUID(), userId, data.title, data.draft]
+        );
+        await client.query('COMMIT');
+        return reply(201, { id: result.rows[0].id, revision: result.rows[0].revision });
+      } catch (error) {
+        await client.query('ROLLBACK');
+        throw error;
+      } finally {
+        client.release();
+      }
+    }
+    if (data.kind === 'skill_update') {
       const result = await db.query(
-        'INSERT INTO pondroot_candidate.candidate_resume(id,user_id,title,draft) VALUES($1,$2,$3,$4) RETURNING id,revision',
-        [crypto.randomUUID(), userId, data.title, data.draft]
+        'UPDATE pondroot_candidate.candidate_skill SET name=$1,category=$2,explanation=$3 WHERE id=$4 AND user_id=$5 AND name=$6 AND category=$7 AND explanation=$8 RETURNING id',
+        [
+          data.skill.name,
+          data.skill.category,
+          data.skill.explanation,
+          data.id,
+          userId,
+          data.expected.name,
+          data.expected.category,
+          data.expected.explanation,
+        ]
       );
-      return reply(201, { id: result.rows[0].id, revision: result.rows[0].revision });
+      return reply(
+        result.rowCount ? 200 : 409,
+        result.rowCount
+          ? { saved: true }
+          : { error: 'This skill changed or is no longer available. Reload before editing.' }
+      );
     }
     if (data.kind === 'skill' || data.kind === 'skills') {
       const items = data.kind === 'skill' ? [data.skill] : data.skills;

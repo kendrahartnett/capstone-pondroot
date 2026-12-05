@@ -1,6 +1,7 @@
 import {headers} from 'next/headers';
 import {redirect} from 'next/navigation';
 import {candidateSession} from '../../lib/candidate-session';
+import {getInventory} from '../opportunities/data';
 import MySpace from './my-space';
 import './my-space.css';
 
@@ -9,5 +10,6 @@ export default async function Page(){
 
  const session=await candidateSession(await headers());
  if(!session?.user)redirect('/account');
- return <MySpace name={session.user.name} email={session.user.email}/>;
+ const inventory=await getInventory();
+ return <MySpace name={session.user.name} email={session.user.email} opportunities={inventory.state==='ready'?inventory.items.filter(item=>!item.demo):[]} opportunitiesUnavailable={inventory.state==='unavailable'}/>;
 }

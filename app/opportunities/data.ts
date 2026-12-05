@@ -3,10 +3,12 @@ import {Pool} from 'pg';
 import {demoOpportunity,secondDemoOpportunity} from './demo';
 export type PublicOpportunity = {id:string;title:string;organization:string;location:string;compensation:string;duties:string;requirements:string;background_policy:string;application_process:string;application_url:string|null;reviewed_at:string;expires_at:string;demo?:boolean;demo_es?:Pick<PublicOpportunity,'title'|'organization'|'location'|'compensation'|'duties'|'requirements'|'background_policy'|'application_process'>};
 export type Inventory = {state:'ready'|'demo';items:PublicOpportunity[]}|{state:'unavailable';items:[]};
-// Temporary public meeting showcase, explicitly approved by the owner.
-// Set PONDROOT_PUBLIC_DEMO_ENABLED=false and redeploy to remove both fixtures.
+// Demo cards are now limited to development/preview by the latest owner instruction.
+// The historical public meeting showcase is no longer enabled in production.
 export function withMeetingDemo(inventory:Inventory):Inventory{
- if(process.env.PONDROOT_PUBLIC_DEMO_ENABLED==='false'||inventory.state==='demo')return inventory;
+ const preview=process.env.VERCEL_ENV==='preview';
+ const localDemo=process.env.NODE_ENV==='development'&&process.env.PONDROOT_PUBLIC_DEMO_ENABLED==='true';
+ if((!preview&&!localDemo)||process.env.PONDROOT_PUBLIC_DEMO_ENABLED==='false'||inventory.state==='demo')return inventory;
  // Keep an operational outage visible; do not disguise it with sample jobs.
  if(inventory.state==='unavailable')return inventory;
  return {state:inventory.items.length?'ready':'demo',items:[...inventory.items,demoOpportunity(),secondDemoOpportunity()]};
