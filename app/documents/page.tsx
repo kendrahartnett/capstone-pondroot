@@ -10,7 +10,7 @@ import './sample-polish.css';
 function Sample({kind,label,description}:{kind:string;label:string;description:string}){
  const t=useText();
  return <figure className="document-example">
-  <div role="img" aria-label={label} className={`document-sample document-sample--${kind}`}>
+  <div role="img" aria-label={`${label}. ${description}`} className={`document-sample document-sample--${kind}`}>
    <div className="document-sample__layout" aria-hidden="true">
     <span className="document-sample__heading">{kind==='passport'?t('PASSPORT','PASAPORTE'):kind==='social'?t('SOCIAL SECURITY','SEGURO SOCIAL'):t('IDENTIFICATION','IDENTIFICACIÓN')}</span>
     {kind==='passport'?<span className="document-sample__emblem">◎</span>:<div className="document-sample__details">{kind!=='social'&&<span className="document-sample__portrait"/>}<span className="document-sample__lines"><i/><i/><i/><i/></span></div>}
