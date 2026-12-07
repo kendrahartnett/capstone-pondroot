@@ -18,6 +18,10 @@ try{
  assert.ok(store.readPreviewRecipient(token,'approved'));assert.equal(store.readPreviewRecipient(token,'different'),null);
  store.changePreview({action:'revoke',id});assert.equal(store.readPreviewRecipient(token,'approved'),null);assert.equal(store.previewIntroductions()[0].state,'revoked');
  store.changePreview(input);assert.equal(store.previewIntroductions()[0].state,'revoked');
+ store.changePreview({action:'approve',requestId:'00000000-0000-4000-8000-000000000021',fields:['summary']});
+ const active=store.previewIntroductions().find(row=>row.state==='approved');const access=store.changePreview({action:'issue_access',id:active.id});
+ store.changePreview({action:'pause_all'});assert.equal(store.previewPaused(),true);assert.equal(store.readPreviewRecipient(access.token,'approved'),null);assert.throws(()=>store.changePreview({action:'approve',requestId:'00000000-0000-4000-8000-000000000022',fields:['summary']}));
+ store.changePreview({action:'resume'});assert.equal(store.previewPaused(),false);assert.equal(store.readPreviewRecipient(access.token,'approved'),null);assert.equal(store.previewIntroductions().find(row=>row.id===active.id).state,'revoked');
  process.env.NODE_ENV='production';assert.throws(()=>store.previewIntroductions());
  console.log('PASS local SQLite reopen persistence, exact copy, idempotency, held queue, recipient separation, revoked token denial, replay denial and production exclusion.');
 }finally{delete process.env.PONDROOT_INTRODUCTION_PREVIEW_DIRECTORY;await rm(dir,{recursive:true,force:true});}

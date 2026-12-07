@@ -228,3 +228,7 @@ Main synced clean to PR #49 merge a8438d9. Development-only synthetic recipient/
 
 ### December 7 — RN7.4 private persistence and held queue (local review)
 Owner approved continued implementation after the first walkthrough. Private PostgreSQL proposal/approval/outbox and recipient-token-plus-verified-identity access are implemented behind off switches. Local synthetic walkthrough persists in SQLite and demonstrates held queue checks and revoked/wrong-recipient denial. Shared model, 16 isolated PostgreSQL/service groups, SQLite and mocked route checks passed, along with type/lint/build. No production schema changes, dispatch, live token issuance, paid AI or browser automation. Retention approval, production identity/grants and concurrent cross-database validation remain activation gates. See RN7.md. No commit/push before owner review.
+
+
+### December 7 — RN7.5 security hardening, local review
+Main synced clean to f334c2f. Connection-pool ordering, bounded transaction waits, reserved privacy rate allowance, owner-wide stop, narrow INSERT grants and terminal queue enforcement implemented. Focused SQL/service, local persistence and mocked pool/route checks passed. Production migration/configuration, real multi-session database race checks, verified partner pilot and human acceptance remain pending. RN7 release is not complete; delivery stays disabled. Owner preview before commit. See RN7_RELEASE.md.

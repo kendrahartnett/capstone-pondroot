@@ -51,6 +51,7 @@ jobs:
           node scripts/check-introduction.mjs
           node scripts/check-introduction-storage.mjs
           node scripts/check-introduction-routes.mjs
+          node scripts/check-introduction-pool.mjs
           node scripts/check-introduction-preview.mjs
 
       - name: Run Playwright tests
