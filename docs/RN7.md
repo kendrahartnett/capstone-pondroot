@@ -1,6 +1,19 @@
 # RN7 — candidate-to-employer connections
 
-## Current checkpoint: RN7.4 private storage and held queue — local review
+## Current checkpoint: RN7.5 security hardening — local review
+
+The owner merged RN7.4; main was fast-forwarded to `f334c2f` and clean before creating `codex/rn7-release-hardening`. The owner reviewed the local result and approved commit/push and CI verification. RN7.5 is not a completed production release gate.
+
+Fixed confirmed gaps: rate limiting now completes before checking out a transaction connection, avoiding nested pool demand under concurrent load. Candidate and recipient transactions have statement/lock timeouts. Privacy mutations use their own bounded allowance (100/minute, 1,000/day), distinct from normal preparation/approval checks (10/minute, 100/day), so exhausting normal quota does not block cancellation, revocation or deletion.
+
+Added Stop all introductions: one owner-serialized transaction pauses the saved sharing preference, stops every prepared/approved introduction, and cancels that owner's outbox entries. It does not affect other accounts. Re-enabling profile interest never restores old permissions. The synthetic local preview demonstrates persisted Stop all and Allow new reviews without reviving old records or access.
+
+`db/candidate-introduction-hardening.sql` is additive and follows candidate-introductions.sql in the existing candidate database. It narrows INSERT grants so runtime cannot supply an access token, approval state, or retention timestamps; a queue trigger rejects terminal-state revival, retargeting or decreasing check counts; account deletion removes normal and privacy counter keys. No migration was applied to production.
+
+Observed focused evidence: 21 isolated PostgreSQL/service groups passed, including a live synthetic token invalidated by owner-wide pause, cross-account preservation, restricted INSERT and terminal queue denial. Temporary SQLite checks passed for pause persistence and resume-without-restoring-old-consent. A separate mocked three-request pool scheduling check passed with all clients released on failure and bounded waits. Existing mocked route security checks passed. These do not prove PostgreSQL multi-session locking or Neon production configuration. See [RN7 release review](RN7_RELEASE.md) for remaining gates and the exact rollout/rollback sequence. Real delivery and live token issuance remain absent and disabled. No paid AI, emails, production changes, browser automation, screenshots or full local regression runs.
+
+## Previous checkpoint: RN7.4 private storage and held queue — local review
+
 
 PR #49 merged as `a8438d9`; main was clean before branch `codex/rn7-introduction-review`. The owner reviewed the first introduction walkthrough, then authorized persistent saving, a delivery queue and secure recipient access while keeping real delivery off. No commit/push or deployment before the next local review.
 
