@@ -50,7 +50,7 @@ test('long PDF and clean print keep all content',async({page},info)=>{
 
 test('clearing during PDF preparation prevents a late download dialog',async({page})=>{
  await page.route('**/fonts/resume-regular.woff',async route=>{await new Promise(resolve=>setTimeout(resolve,800));await route.continue();});
- await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Sample');await openFiles(page);
+ await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Sample');await page.getByRole('button',{name:'Introduction',exact:true}).click();await page.getByLabel('Introduction',{exact:true}).fill('Synthetic cleaning experience.');await openFiles(page);
  const font=page.waitForRequest(r=>r.url().includes('/fonts/resume-regular.woff'));await page.getByRole('button',{name:'Download PDF'}).click();await font;
  await page.goto('/resume/edit');await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();
  await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');
