@@ -46,6 +46,13 @@ jobs:
       - name: Check opportunity alignment
         run: node scripts/check-opportunity-alignment.mjs
 
+      - name: Check introduction consent and access
+        run: |
+          node scripts/check-introduction.mjs
+          node scripts/check-introduction-storage.mjs
+          node scripts/check-introduction-routes.mjs
+          node scripts/check-introduction-preview.mjs
+
       - name: Run Playwright tests
         run: npm test
 

@@ -1,6 +1,44 @@
 # RN7 — candidate-to-employer connections
 
-## Current checkpoint: RN7.3 local review
+## Current checkpoint: RN7.4 private storage and held queue — local review
+
+PR #49 merged as `a8438d9`; main was clean before branch `codex/rn7-introduction-review`. The owner reviewed the first introduction walkthrough, then authorized persistent saving, a delivery queue and secure recipient access while keeping real delivery off. No commit/push or deployment before the next local review.
+
+### Implemented
+
+- Candidate-owned preparation, exact-copy approval, list, cancellation, revocation and deletion API at `/api/candidate/introductions`, gated by `PONDROOT_INTRODUCTIONS_ENABLED=false`.
+- Server constructs a private proposal from the current saved employment profile and only explicitly selected allowed fields (name, summary, selected skill names, experience). The client cannot submit a recipient, arbitrary snapshot or owner. Profile/résumé ownership and revisions are checked; changed recipients, openings, evidence or profile require a fresh review.
+- Explicit approval references the prepared record and adds one held outbox row in the same candidate transaction. Owner/request keys and the existing account lock prevent duplicate approvals and serialize cancellation. Runtime grants cannot alter approved content or mint recipient tokens. Failed attempts consume bounded per-owner rate allowance (10/minute and 100/day).
+- My Introductions at `/my-space/introductions` shows the exact saved copy, named recipient, current state and cancel/revoke/delete controls. My Space and real opportunity entry points are exposed only with the server switch.
+- A monotonic organization eligibility revision prevents changed-then-restored contacts or openings from reviving old consent. A restricted network function locks the opening, organization, representative, publication and evidence rows while it returns an eligibility fingerprint. Candidate transaction commits before those network locks are released. Network eligibility is checked again on approval, queue checks and each recipient read; a failing/unavailable network blocks progression. No cross-database foreign key or privileged shared database connection.
+- Persistent held outbox with idempotent checks; blocked/cancelled entries are not revived by retries. `realIntroductionDeliveryEnabled` is hard-coded false. No email provider call, scheduled sending worker, token issuer, delivery-enabled environment switch, or sent/delivered state exists in this checkpoint. Queue processing is a non-delivering eligibility check, not proof of a live dispatch system.
+- Recipient access handler `/api/employer/introduction` requires a hashed random token plus the verified managed Better Auth email of the specific approved contact. Tokens are supplied in POST bodies, never URLs. Access is time-limited, owner/profile/recipient/eligibility-bound, private/no-store and denied after revoke/cancel/profile change/expiry. Response contains only the selected immutable copy and public target details, not source stories, account records or unrelated résumés. Token issuance is intentionally absent while real delivery is off. `/employer/introduction` provides the gated access form.
+- Finished bilingual page styling and compact **Sample opportunity** labels replace repeated DEMO wording; fictional cards remain local/preview inventory, not verified employers or live jobs. Production inventory and publication settings are unchanged.
+
+### Local walkthrough and persistence
+
+`/my-space/introductions/preview` now uses a development-only SQLite store under ignored `local-data/introduction-preview/synthetic.sqlite`; only fixed synthetic people/opportunities may enter it. It is distinct from authenticated PostgreSQL storage and does not read candidate accounts. The route/API are unavailable in production. Approval persists across reload, queue checks stay held, sample recipient access expires after ten minutes, different-contact checks fail and revoke/cancel invalidates future access. The access demonstration explicitly simulates identity; it is not a real employer sign-in test. No raw token is persisted, logged or placed in a link.
+
+Walkthrough: select fields, review the exact copy and recipient, approve, refresh, open My Introductions, check queue, view as sample employer, try a different contact, revoke permission, then retry approved-contact access. The page retains the historical copy after revoke; this is the candidate’s private record. Already received copies cannot be promised erased. No local browser automation or human accessibility pass is claimed.
+
+### Storage and activation boundaries
+
+Candidate migration `db/candidate-introductions.sql` follows `candidate-employment-profile.sql` in `pondroot-candidate-accounts` / main / pondroot. It adds immutable introduction records, held outbox, bounded mutation/recipient counters, account-deletion cascades and a restricted cleanup function. Runtime cannot mint tokens or edit snapshots. The network migration `db/network-introduction-target.sql` follows `network-publication-review.sql` in capstone-pondroot / production. Its separate NOLOGIN group `pondroot_network_introductions` can only execute the private target function; do not use public/intake credentials.
+
+New configuration remains disabled: `PONDROOT_INTRODUCTIONS_ENABLED=false`, `PONDROOT_EMPLOYER_ACCESS_ENABLED=false`; `NETWORK_INTRODUCTION_DATABASE_URL` must eventually use a separately provisioned restricted login inheriting only that network group. Employment profile storage/activation must also be ready. No production migration or role change was performed.
+
+Proposed, NOT owner-approved production retention: unapproved proposal review ten minutes, approval/snapshot at most seven days, recipient token ten minutes in the sample, rate counters two days. Cleanup must be separately granted/scheduled after owner approval, and Neon backup expiry documented. Account deletion already cascades private snapshots/outbox and clears its rate key. Production activation additionally needs verified partners/contacts/openings, Neon grant verification, real authenticated save/reopen/delete acceptance, recipient identity acceptance, and concurrent two-database race testing. Real dispatch and live token issuance remain deliberately unimplemented and require a separately reviewed transport design/approval; no claim of production readiness for sending.
+
+### Observed engineering checks
+
+- TypeScript, lint, formatting and production build passed during this implementation.
+- Shared consent model checks passed: exact chosen fields, immutable-by-copy snapshot, ownership, changed targets/revisions, privacy pause, expiry, cancellation/revocation and deduplication.
+- 16 isolated embedded PostgreSQL/service groups passed with separate synthetic candidate/network databases: migration reapplication, narrow role grants, exact private persistence, owner isolation, duplicate replay rejection, atomic approval/outbox, payload/token grant denial, held queue, recipient binding, revoke/access denial, changed recipient, suspended employer, failure-aware rate limiting and deletion cascades. Initial SQL ambiguity was fixed before passing rerun. This is not Neon live/concurrency verification.
+- Isolated temporary SQLite checks passed for reopen persistence, exact copy, idempotency, held queue, wrong recipient rejection, token revocation and production exclusion. A reversed new-record condition found by the first check was fixed and rerun successfully.
+- Focused mocked API checks passed for feature gates, exact origin, verified identity, strict/bounded input, explicit approval, server-owned identity and private response headers.
+- Local preview and local storage GET endpoints returned HTTP 200. No real emails, paid AI, production writes, screenshots, browser automation or full local regression suite ran.
+
+## Previous checkpoint: RN7.3 local review
 
 PR #48 merged as `bec8529`; main was fast-forwarded and clean before branch `codex/rn7-opportunity-alignment` was created. RN7.2 publication remains disabled pending production activation.
 
@@ -102,3 +140,8 @@ December 7 follow-up: opportunity dialogs use a soft blue header and light body.
 Safe migration verification completed December 7 using disposable in-memory PGlite PostgreSQL, installed only under ignored local-data. Applied network-admin.sql, network-foundation.sql, then network-publication.sql and network-publication-review.sql with a synthetic restricted application role. Verified empty inventory, private-table denial, unauthorized actor and missing-opening rejection, successful reviewed publication, public-role safe read, public-role private-table denial, suspension hiding/blocking republish, and withdrawal. No production connection or copied records. This verifies PostgreSQL migration behavior, not Neon deployment or production role configuration; those remain pre-activation checks. Owner authorized commit/push and CI verification.
 
 Owner approved RN7.3 publication after local review. Interested is visible on every demo card; demo selection remains in memory only, opens the simple account/application explanation modal and never calls the candidate save API. Real openings use the authenticated owner-scoped Interested save. Guest modal links to account creation/sign-in and shows direct guest application only for safe real HTTPS destinations. Owner requested commit/push and CI verification; no production migration or activation is included.
+
+Owner presentation follow-up: removed the redundant preparation/job-board sentence from the opportunity page; Partner with Pondroot remains in the process heading. Minimal Sample opportunity labels remain on fictional cards.
+
+
+Publication checkpoint: the owner approved this local result and explicitly authorized commit and push. Approval covers code publication only; real delivery remains disabled and production migrations/configuration are unchanged.
