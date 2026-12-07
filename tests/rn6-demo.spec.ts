@@ -36,3 +36,14 @@ test('withdrawn and expired demo variants disappear from browse and detail',asyn
   expect(response?.status()).toBe(404);
  }
 });
+
+ test('demo Interested is visible and never writes an application',async({page})=>{
+ let writes=0;await page.route('**/api/candidate/applications',async route=>{if(route.request().method()==='POST')writes++;await route.fulfill({status:401,json:{}});});
+ await page.goto('/opportunities?demo=1');
+ await page.getByRole('button',{name:'Interested',exact:true}).first().click();
+ const modal=page.locator('dialog[open]');await expect(modal.getByRole('heading',{name:'Keep this opportunity'})).toBeVisible();
+ await expect(modal.getByRole('link',{name:'Create account to save'})).toHaveAttribute('href','/account?create=1');
+ await expect(modal).toContainText('Fictional demo: no real application is available.');
+ await modal.getByRole('button',{name:'Keep exploring'}).click();
+ await expect(page.getByRole('button',{name:'Interested ✓'}).first()).toBeVisible();expect(writes).toBe(0);
+ });

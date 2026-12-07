@@ -42,6 +42,7 @@ async function mutate(request:Request,deleting=false){
    // Demo fixtures are never saved as real opportunities. Revalidate on each save.
    const inventory=await getInventory();const opening=inventory.state==='ready'?inventory.items.find(item=>item.id===data.opportunity_id&&!item.demo&&new Date(item.expires_at).getTime()>Date.now()):null;
    if(!opening)return await finish(409,{error:'This opening is not currently published. Save your own application without linking a network opening.'});
+   if(!data.id){const existing=await client.query(`SELECT ${columns} FROM pondroot_candidate.candidate_application WHERE user_id=$1 AND opportunity_id=$2`,[user,data.opportunity_id]);if(existing.rows[0])return await finish(200,{application:existing.rows[0]});}
    data.title=opening.title;data.company=opening.organization;data.url=opening.application_url??'';
   }
   const values=[data.title,data.company,data.url,data.applied_on,data.status,data.notes,data.follow_up_on,data.resume_id,data.opportunity_id];

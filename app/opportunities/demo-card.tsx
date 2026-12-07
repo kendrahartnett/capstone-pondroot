@@ -1,5 +1,6 @@
 'use client';
 
+import {CandidateOpportunityActions} from './candidate-actions';
 import {useRef} from 'react';
 import {useLanguage} from '../language';
 import type {PublicOpportunity} from './data';
@@ -16,6 +17,7 @@ export function DemoOpportunityCard({item}:{item:PublicOpportunity}) {
    <p className="opportunity-pay">{copy.compensation}</p><p>{copy.duties}</p><ul className="opportunity-skills" aria-label={t('Skills used in this example role','Habilidades de este puesto de ejemplo')}>{(es?item.demoDetails?.skillsEs:item.demoDetails?.skills)?.map(skill=><li key={skill}>{skill}</li>)}</ul>
    <span className="demo-card-action">{t('View Opportunity','Ver oportunidad')} →</span>
   </button>
+  <CandidateOpportunityActions item={item}/>
   <dialog ref={dialog} className="opportunity-dialog" aria-labelledby={`demo-title-${item.id}`}>
    <button type="button" className="demo-modal-close" aria-label={t('Close opportunity details','Cerrar detalles de la oportunidad')} onClick={()=>dialog.current?.close()}>×</button>
    <header className="opportunity-modal-header"><p className="demo-label">{t('Fictional demo — no applications','Demostración ficticia — sin solicitudes')}</p>

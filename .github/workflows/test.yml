@@ -43,6 +43,9 @@ jobs:
       - name: Check network publication authorization
         run: node scripts/check-network-publication.mjs
 
+      - name: Check opportunity alignment
+        run: node scripts/check-opportunity-alignment.mjs
+
       - name: Run Playwright tests
         run: npm test
 
