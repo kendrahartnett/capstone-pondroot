@@ -22,19 +22,19 @@ export function demoOpportunity(now=new Date(),daysUntilExpiry=30):PublicOpportu
 
   title:'Food Service Team Member',
 
-  organization:'Willowstone Café — fictional demo employer',
+  organization:'Willowstone Café',
 
   location:'Chicago, IL',
 
-  compensation:'$17–$19 per hour (example only)',
+  compensation:'$17–$19 per hour',
 
   duties:'Help prepare food, keep the workspace clean, assist customers, organize supplies, and work with team members.',
 
   requirements:'Entry-level. Communication, teamwork, willingness to learn, and ability to follow food-safety instructions.',
 
-  background_policy:'No real background check. This is a fictional demonstration.',
+  background_policy:'Example policy: the employer explains its review process before you apply.',
 
-  application_process:'There is no application for this demo listing. You can practice preparing your résumé.',
+  application_process:'Applications are not open for this sample listing.',
 
   application_url:null,
 
@@ -44,15 +44,15 @@ export function demoOpportunity(now=new Date(),daysUntilExpiry=30):PublicOpportu
 
   demo_es:{
 
-   title:'Miembro del equipo de servicio de alimentos',organization:'Willowstone Café — empleador ficticio',location:'Chicago, IL',
+   title:'Miembro del equipo de servicio de alimentos',organization:'Willowstone Café',location:'Chicago, IL',
 
-   compensation:'$17–$19 por hora (solo ejemplo)',duties:'Ayudar a preparar alimentos, limpiar el espacio, atender clientes, organizar suministros y trabajar en equipo.',
+   compensation:'$17–$19 por hora',duties:'Ayudar a preparar alimentos, limpiar el espacio, atender clientes, organizar suministros y trabajar en equipo.',
 
    requirements:'Nivel inicial. Comunicación, trabajo en equipo, ganas de aprender y seguir instrucciones de seguridad alimentaria.',
 
-   background_policy:'No hay verificación real de antecedentes. Esta es una demostración ficticia.',
+   background_policy:'Política de ejemplo: el empleador explica su proceso antes de solicitar.',
 
-   application_process:'No puedes solicitar este puesto de demostración. Puedes practicar cómo preparar tu currículum.'
+   application_process:'No se aceptan solicitudes para este puesto de ejemplo.'
 
   }
 
@@ -64,10 +64,10 @@ export function demoOpportunity(now=new Date(),daysUntilExpiry=30):PublicOpportu
 
 export function secondDemoOpportunity(now=new Date(),daysUntilExpiry=30):PublicOpportunity {
  const base=demoOpportunity(now,daysUntilExpiry);
- return {...base,id:'00000000-0000-4000-8000-000000000007',title:'Operations Manager',organization:'Meadowbridge Market — fictional demo employer',compensation:'$58,000–$68,000 per year (example only)',duties:'Plan team schedules, coach staff, track stock and solve day-to-day store problems.',requirements:'Experience leading a team and planning shifts. Comfortable keeping stock records. A degree is not required in this example.',demoDetails:{schedule:'Full-time · daytime · some weekends',scheduleEs:'Tiempo completo · de día · algunos fines de semana',skills:['Leadership','Problem-solving','Inventory planning'],skillsEs:['Liderazgo','Resolución de problemas','Planificación de inventario'],training:'Example: training on store systems provided. Team leadership experience is required.',trainingEs:'Ejemplo: capacitación en los sistemas de la tienda. Se requiere experiencia dirigiendo equipos.'},demo_es:{...base.demo_es!,title:'Gerente de operaciones',organization:'Meadowbridge Market — empleador ficticio',compensation:'$58,000–$68,000 al año (solo ejemplo)',duties:'Planear horarios, orientar al equipo, llevar el control de inventario y resolver problemas diarios de la tienda.',requirements:'Experiencia dirigiendo equipos y organizando turnos. Saber llevar registros de inventario. Este ejemplo no requiere un título universitario.'}};
+ return {...base,id:'00000000-0000-4000-8000-000000000007',title:'Operations Manager',organization:'Meadowbridge Market',compensation:'$58,000–$68,000 per year',duties:'Plan team schedules, coach staff, track stock and solve day-to-day store problems.',requirements:'Experience leading a team and planning shifts. Comfortable keeping stock records. A degree is not required in this example.',demoDetails:{schedule:'Full-time · daytime · some weekends',scheduleEs:'Tiempo completo · de día · algunos fines de semana',skills:['Leadership','Problem-solving','Inventory planning'],skillsEs:['Liderazgo','Resolución de problemas','Planificación de inventario'],training:'Example: training on store systems provided. Team leadership experience is required.',trainingEs:'Ejemplo: capacitación en los sistemas de la tienda. Se requiere experiencia dirigiendo equipos.'},demo_es:{...base.demo_es!,title:'Gerente de operaciones',organization:'Meadowbridge Market',compensation:'$58,000–$68,000 al año',duties:'Planear horarios, orientar al equipo, llevar el control de inventario y resolver problemas diarios de la tienda.',requirements:'Experiencia dirigiendo equipos y organizando turnos. Saber llevar registros de inventario. Este ejemplo no requiere un título universitario.'}};
 }
 
 export function thirdDemoOpportunity(now=new Date()):PublicOpportunity {
  const base=demoOpportunity(now);
- return {...base,id:'00000000-0000-4000-8000-000000000008',title:'Industrial Maintenance Technician',organization:'Maple Lane Manufacturing — fictional demo employer',compensation:'$28–$34 per hour (example only)',duties:'Find equipment problems, perform scheduled maintenance, replace worn parts and record repairs. Follow lockout and safety procedures.',requirements:'Hands-on experience repairing industrial equipment and reading technical diagrams. Electrical work requires the relevant training and authorization. The example employer reviews these skills before hiring.',demoDetails:{schedule:'Full-time · weekday second shift',scheduleEs:'Tiempo completo · segundo turno entre semana',skills:['Troubleshooting','Equipment repair','Safety procedures'],skillsEs:['Diagnóstico de fallas','Reparación de equipos','Procedimientos de seguridad'],training:'Example: site-specific safety training provided. Prior equipment repair experience is required.',trainingEs:'Ejemplo: capacitación de seguridad del sitio. Se requiere experiencia previa reparando equipos.'},demo_es:{...base.demo_es!,title:'Técnico de mantenimiento industrial',organization:'Maple Lane Manufacturing — empleador ficticio',compensation:'$28–$34 por hora (solo ejemplo)',duties:'Encontrar fallas, hacer mantenimiento, cambiar piezas y registrar reparaciones. Seguir los procedimientos de bloqueo y seguridad.',requirements:'Experiencia reparando equipos industriales y leyendo diagramas técnicos. Los trabajos eléctricos requieren capacitación y autorización. El empleador de ejemplo revisa estas habilidades antes de contratar.'}};
+ return {...base,id:'00000000-0000-4000-8000-000000000008',title:'Industrial Maintenance Technician',organization:'Maple Lane Manufacturing',compensation:'$28–$34 per hour',duties:'Find equipment problems, perform scheduled maintenance, replace worn parts and record repairs. Follow lockout and safety procedures.',requirements:'Hands-on experience repairing industrial equipment and reading technical diagrams. Electrical work requires the relevant training and authorization. The example employer reviews these skills before hiring.',demoDetails:{schedule:'Full-time · weekday second shift',scheduleEs:'Tiempo completo · segundo turno entre semana',skills:['Troubleshooting','Equipment repair','Safety procedures'],skillsEs:['Diagnóstico de fallas','Reparación de equipos','Procedimientos de seguridad'],training:'Example: site-specific safety training provided. Prior equipment repair experience is required.',trainingEs:'Ejemplo: capacitación de seguridad del sitio. Se requiere experiencia previa reparando equipos.'},demo_es:{...base.demo_es!,title:'Técnico de mantenimiento industrial',organization:'Maple Lane Manufacturing',compensation:'$28–$34 por hora',duties:'Encontrar fallas, hacer mantenimiento, cambiar piezas y registrar reparaciones. Seguir los procedimientos de bloqueo y seguridad.',requirements:'Experiencia reparando equipos industriales y leyendo diagramas técnicos. Los trabajos eléctricos requieren capacitación y autorización. El empleador de ejemplo revisa estas habilidades antes de contratar.'}};
 }

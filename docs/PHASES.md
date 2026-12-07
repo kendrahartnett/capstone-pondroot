@@ -220,3 +220,11 @@ PR #47 is merged. RN7.2 adds a simple bilingual opportunity collection and ficti
 
 ### December 7 — RN7.3 local review
 Main synced to PR #48 merge bec8529; clean baseline. RN7.3 adds confirmed-skill wording connections, explicit role/location filters and deliberate Interested bookmarks through My Applications. Real inventory is revalidated and duplicate owner/opportunity saves reuse the existing row. Demo jobs never persist. Profile activation and genuine inventory remain prerequisites; no employer dispatch or paid AI. See RN7.md for limits and checks.
+
+
+### December 7 — RN7.4 introduction review slice
+Main synced clean to PR #49 merge a8438d9. Development-only synthetic recipient/field/exact-copy approval and My Introductions cancel/revoke walkthrough implemented on codex/rn7-introduction-review. Shared model checks passed for consent, ownership, expiry, changed recipients/profile, cancellation and deduplication. This is not persistent or delivering; remaining API/outbox/recipient-access and cross-database race controls are documented in RN7.md. Owner preview before commit/push.
+
+
+### December 7 — RN7.4 private persistence and held queue (local review)
+Owner approved continued implementation after the first walkthrough. Private PostgreSQL proposal/approval/outbox and recipient-token-plus-verified-identity access are implemented behind off switches. Local synthetic walkthrough persists in SQLite and demonstrates held queue checks and revoked/wrong-recipient denial. Shared model, 16 isolated PostgreSQL/service groups, SQLite and mocked route checks passed, along with type/lint/build. No production schema changes, dispatch, live token issuance, paid AI or browser automation. Retention approval, production identity/grants and concurrent cross-database validation remain activation gates. See RN7.md. No commit/push before owner review.
