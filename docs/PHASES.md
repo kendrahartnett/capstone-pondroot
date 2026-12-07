@@ -212,3 +212,7 @@ Owner requested an enhanced personal readiness dashboard, direct online saving, 
 - Additional local owner refinement: one recommended next action, most recently updated résumé first, collapsed milestone/skill/readiness/learning controls, earlier upcoming follow-ups, clearer empty states and save feedback. Online-saved revision metadata stays in memory only; edits show unsaved until an acknowledged save. Brief milestones celebrate confirmed actions without modal interruptions. No storage migration, auth behavior or production settings changed for this UI pass.
 
 - Owner approved commit/push after reviewing the local dashboard and final aligned grid (last four compact cards share a desktop row). Local TypeScript, lint, formatting and build are checked; focused schema, API-guard and synthetic-preview tests are included for the configured GitHub CI run, not executed locally. Production migration remains unapplied, and real authenticated database round trips and migration/grant verification remain pending.
+
+
+### December 7 — RN7.2 local review
+PR #47 is merged. RN7.2 adds a simple bilingual opportunity collection and fictional partnership walkthrough, including management and skilled roles. A separate administrator publication decision is prepared behind a default-off switch. TypeScript, lint, build and 11 focused mocked checks passed. Database migration/role validation and owner visual review are pending; no production activation or real sharing occurred. See [RN7](RN7.md).

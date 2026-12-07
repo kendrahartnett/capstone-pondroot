@@ -4,7 +4,9 @@ import {DEMO_OPPORTUNITY_ID} from '../app/opportunities/demo';
 
 test('fictional listing is unmistakable and has no application action',async({page})=>{
  await page.goto('/opportunities?demo=1');
- await expect(page.getByRole('heading',{name:'Find a path to work.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Your strengths. Your next step.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Operations Manager',exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Industrial Maintenance Technician',exact:true})).toBeVisible();
  await expect(page.getByText('Demo Opportunity — fictional',{exact:true}).first()).toBeVisible();
  await page.getByRole('button',{name:/View Opportunity/}).first().click();
  const modal=page.locator('dialog[open]');await expect(modal).toBeVisible();await expect(modal.getByRole('button',{name:'Apply now',exact:true})).toBeDisabled();
@@ -18,7 +20,7 @@ test('fictional listing is unmistakable and has no application action',async({pa
 test('demo content is translated and remains navigable',async({page})=>{
  await page.goto('/opportunities?demo=1');
  await page.getByRole('button',{name:'Español'}).click();
- await expect(page.getByRole('heading',{name:'Encuentra un camino al empleo.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Tus fortalezas. Tu siguiente paso.'})).toBeVisible();
  await page.getByRole('button',{name:/Ver oportunidad/}).first().click();
  await expect(page.locator('dialog[open]')).toContainText('Este empleador es ficticio');
  await page.getByRole('button',{name:'Volver a oportunidades'}).click();

@@ -1,6 +1,18 @@
 # RN7 — candidate-to-employer connections
 
-## Current checkpoint: RN7.1 local review
+## Current checkpoint: RN7.2 local review
+
+RN7.1 was merged in PR #47 (`28e4b789`). Its production profile migration and activation remain separate pending steps.
+
+RN7.2 is in progress on `codex/rn7-opportunity-review`, with no commit, push, production migration or activation before owner review. The local opportunity collection includes clearly fictional food service, operations management and industrial maintenance roles. Each has its own example pay, schedule, skills, requirements and training. A short bilingual walkthrough explains employer inquiry, identity/contact review, opening review and candidate choice. No demo application or introduction is sent.
+
+The existing protected administrator opening list now supports a separate candidate-facing publication review and explicit publish/remove decision behind `PONDROOT_NETWORK_PUBLICATION_ENABLED=false`. It retains Clerk/MFA/membership checks, same-origin validation, bounded input and database authorization. The additive `db/network-publication-review.sql` follows `db/network-publication.sql`; it records publication decisions, enforces current partner/contact/opening/evidence checks, and strengthens the public read filter. It changes no candidate or AI storage.
+
+Observed: TypeScript, lint, production build and 11 focused mocked publication checks passed. Existing demo browser assertions were updated for CI, not run locally. Visual and keyboard acceptance is pending owner review. The SQL migration and restricted-role behavior have NOT been executed or verified on an isolated database yet. RN7.2 is not production-ready until that validation, administrator walkthrough, verified real inventory and explicit activation approval are complete. Keep both publication and public-inventory switches unchanged in Production.
+
+Review: `/opportunities?demo=1`; expand “Walk through a fictional partnership” and open each card. Fictional fixtures remain local/preview only. Alignment, saved-opportunity enhancements and individual introductions remain RN7.3/RN7.4.
+
+## Previous checkpoint: RN7.1
 
 The owner started RN7 after confirming that PR #46's production application tracker saves across refresh. Baseline `c876141` is merged; the production application migration was applied to the verified candidate database. Existing saved résumé rows were unchanged and the owner confirmed My Space and saved résumés load. Those checks do not establish employer readiness.
 
@@ -72,3 +84,9 @@ Candidate profile storage and introduction approval belong in the candidate proj
 7. Obtain explicit owner production approval, apply reviewed migrations to verified targets, configure narrowly scoped roles/switches, deploy, and perform the separately approved pilot checks.
 
 No employer may browse candidate accounts or access source stories, unrelated résumés, application history, document progress or AI budgets. An accepted email request is not proof of delivery, employer review, an interview or employment. Information already received externally cannot be promised recoverable.
+
+
+December 7 follow-up: opportunity dialogs use a soft blue header and light body. Manager and skilled-role schedules now use their own fixture values rather than a shared entry-level label. TypeScript and lint passed. Neon rejected schema-only validation of square-heart-35436182 because of legacy web-access role pondroot_network_intake. No role was altered and no migration applied. Database validation, commit, push and CI remain pending.
+
+
+Safe migration verification completed December 7 using disposable in-memory PGlite PostgreSQL, installed only under ignored local-data. Applied network-admin.sql, network-foundation.sql, then network-publication.sql and network-publication-review.sql with a synthetic restricted application role. Verified empty inventory, private-table denial, unauthorized actor and missing-opening rejection, successful reviewed publication, public-role safe read, public-role private-table denial, suspension hiding/blocking republish, and withdrawal. No production connection or copied records. This verifies PostgreSQL migration behavior, not Neon deployment or production role configuration; those remain pre-activation checks. Owner authorized commit/push and CI verification.
