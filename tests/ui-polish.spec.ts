@@ -35,7 +35,7 @@ test('start page and separate support app placeholder stay clearly labeled',asyn
 });
 
 test('animated CTA keeps its label readable on hover and focus',async({page})=>{
- await page.goto('/');const action=page.getByRole('link',{name:'Find my strengths'});
+ await page.goto('/');const action=page.getByRole('link',{name:'Start your journey here'});
  await expect(action.locator('svg')).toHaveCount(2);
  await expect(action).toHaveCSS('border-radius','100px');
  await action.hover();await expect(action).toHaveCSS('color','rgb(0, 13, 8)');

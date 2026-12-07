@@ -10,8 +10,8 @@ export default function Home() {
  <section className="hero rooted-hero" aria-labelledby="welcome"><div className="hero-copy">
  <h1 id="welcome">{t('Your experience matters.','Tu experiencia cuenta.')}</h1>
  <p className="intro">{t('Show employers what you can do.','Muestra lo que sabes hacer.')}</p>
- <AnimatedLink href="/resume/start">{draft.contentRevision?t('Continue my résumé','Seguir con mi currículum'):t('Find my strengths','Descubrir mis habilidades')}</AnimatedLink>
- <Link className="direct" href="/resume/edit">{t('Write my résumé','Crear mi currículum')}</Link>
+ <AnimatedLink href="/resume/start">{draft.contentRevision?t('Continue my résumé','Seguir con mi currículum'):t('Start your journey here','Empieza tu camino aquí')}</AnimatedLink>
+ <Link className="direct" href="/resume/edit">{t('Write it myself','Escribirlo por mi cuenta')}</Link>
  <p className="preview-note">{t('No account needed.','No necesitas una cuenta.')}</p>
  </div></section>
  <section className="network-section" id="rooted-network"><p className="eyebrow" lang="en">Rooted Network</p><h2>{t('A path to work.','Un camino al empleo.')}</h2><p>{t('Rooted Network is where reviewed job opportunities will appear when they are verified. Right now it is being prepared, so there are no listings yet.','Rooted Network es donde aparecerán oportunidades de empleo revisadas cuando se verifiquen. Por ahora se está preparando y todavía no hay puestos publicados.')}</p><p>{t('Pondroot helps you prepare. It is not a job board and does not promise jobs, interviews, or openings.','Pondroot te ayuda a prepararte. No es una bolsa de empleo y no promete trabajos, entrevistas ni puestos disponibles.')}</p><Link href="/opportunities">{t('Explore Rooted Network','Explorar Rooted Network')}</Link></section>
