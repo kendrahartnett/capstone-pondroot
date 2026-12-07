@@ -216,3 +216,7 @@ Owner requested an enhanced personal readiness dashboard, direct online saving, 
 
 ### December 7 — RN7.2 local review
 PR #47 is merged. RN7.2 adds a simple bilingual opportunity collection and fictional partnership walkthrough, including management and skilled roles. A separate administrator publication decision is prepared behind a default-off switch. TypeScript, lint, build and 11 focused mocked checks passed. Database migration/role validation and owner visual review are pending; no production activation or real sharing occurred. See [RN7](RN7.md).
+
+
+### December 7 — RN7.3 local review
+Main synced to PR #48 merge bec8529; clean baseline. RN7.3 adds confirmed-skill wording connections, explicit role/location filters and deliberate Interested bookmarks through My Applications. Real inventory is revalidated and duplicate owner/opportunity saves reuse the existing row. Demo jobs never persist. Profile activation and genuine inventory remain prerequisites; no employer dispatch or paid AI. See RN7.md for limits and checks.

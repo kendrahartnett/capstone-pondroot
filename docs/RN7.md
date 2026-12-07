@@ -1,6 +1,16 @@
 # RN7 — candidate-to-employer connections
 
-## Current checkpoint: RN7.2 local review
+## Current checkpoint: RN7.3 local review
+
+PR #48 merged as `bec8529`; main was fast-forwarded and clean before branch `codex/rn7-opportunity-alignment` was created. RN7.2 publication remains disabled pending production activation.
+
+RN7.3 adds local confirmed-skill wording overlap, explicit role/location filters, and deliberate Save opening using existing owner-scoped My Applications with status Interested. Saving is not applying. Fictional listings cannot persist to accounts. Server revalidates real inventory and checks existing owner/opportunity rows under the existing account lock to prevent duplicate new saves. Guest browsing remains open and no résumé or story is sent to employers.
+
+Alignment is deliberately limited: normalized whole-phrase overlap against duties/requirements, retaining the person’s confirmed explanation. It does not infer experience, certify qualifications, translate skill names across languages, rank people, assign scores or promise eligibility. Hours and other requirements remain visible unknowns to review. Saved employment-profile reuse is not active while RN7.1 production setup remains pending; current skill input is browser-session confirmed skills. Existing My Applications retrieves saved Interested records; demo saves only explain the boundary. No new migration is required.
+
+Local checks: TypeScript, lint, production build and focused synthetic alignment checks passed. The local demo route returned HTTP 200. Browser acceptance and actual authenticated save/reopen for this new entry point remain pending. No local browser automation, paid AI, production writes or deployment. No commit/push before owner review.
+
+## Previous checkpoint: RN7.2
 
 RN7.1 was merged in PR #47 (`28e4b789`). Its production profile migration and activation remain separate pending steps.
 
@@ -90,3 +100,5 @@ December 7 follow-up: opportunity dialogs use a soft blue header and light body.
 
 
 Safe migration verification completed December 7 using disposable in-memory PGlite PostgreSQL, installed only under ignored local-data. Applied network-admin.sql, network-foundation.sql, then network-publication.sql and network-publication-review.sql with a synthetic restricted application role. Verified empty inventory, private-table denial, unauthorized actor and missing-opening rejection, successful reviewed publication, public-role safe read, public-role private-table denial, suspension hiding/blocking republish, and withdrawal. No production connection or copied records. This verifies PostgreSQL migration behavior, not Neon deployment or production role configuration; those remain pre-activation checks. Owner authorized commit/push and CI verification.
+
+Owner approved RN7.3 publication after local review. Interested is visible on every demo card; demo selection remains in memory only, opens the simple account/application explanation modal and never calls the candidate save API. Real openings use the authenticated owner-scoped Interested save. Guest modal links to account creation/sign-in and shows direct guest application only for safe real HTTPS destinations. Owner requested commit/push and CI verification; no production migration or activation is included.
