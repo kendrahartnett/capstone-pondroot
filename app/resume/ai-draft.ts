@@ -50,7 +50,10 @@ export function composeDraft(base:Draft,result:AiDraft):Draft{
  const additions={
   skills:result.skills.map(make),
   experiences:result.experiences.map(e=>({id:crypto.randomUUID(),included:true,isCurrent:false,sourceFactIds:[...new Set(e.bullets.flatMap(b=>b.sourceFactIds))],bullets:e.bullets.map(make)})),
-  education:result.education.map(w=>({id:crypto.randomUUID(),included:true,sourceFactIds:w.sourceFactIds,details:[make(w)]})),
+  education:result.education
+   .filter((wording,index,items)=>items.findIndex(item=>item.text.trim().toLowerCase()===wording.text.trim().toLowerCase())===index)
+   .filter(wording=>!base.education.some(entry=>[entry.credential,...entry.details].some(item=>item?.text.trim().toLowerCase()===wording.text.trim().toLowerCase())))
+   .map(w=>({id:crypto.randomUUID(),included:true,sourceFactIds:w.sourceFactIds,credential:make(w),details:[]})),
   training:result.training.map(w=>({id:crypto.randomUUID(),included:true,kind:'training' as const,sourceFactIds:w.sourceFactIds,details:[make(w)]})),
  };
  const next={...base,additionalSections,introduction:base.introduction?.text.trim()?base.introduction:result.summary?make(result.summary):base.introduction,skills:[...base.skills,...additions.skills],experiences:[...base.experiences,...additions.experiences],education:[...base.education,...additions.education],training:[...base.training,...additions.training]};

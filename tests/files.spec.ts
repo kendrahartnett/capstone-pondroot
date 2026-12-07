@@ -4,7 +4,7 @@ import {readFile} from 'node:fs/promises';
 import {PDFDocument} from 'pdf-lib';
 import {emptyDraft,authored} from '../app/resume/model';
 import {parseDraft,serializeDraft} from '../app/resume/draft-file';
-async function openFiles(page:Page){await page.getByRole('button',{name:'Review my résumé'}).click();if(await page.getByRole('dialog',{name:'Let’s make sure employers can reach you'}).isVisible())await page.getByRole('button',{name:'Continue to Review'}).click();await page.getByRole('link',{name:'Continue to files and next steps'}).click();}
+async function openFiles(page:Page){await page.getByRole('button',{name:'Review my résumé'}).click();await page.getByRole('button',{name:'Looks right — download or print'}).click();}
 
 test('draft validates sparse, accented and hostile file cases',()=>{
  const d=emptyDraft();d.contact.displayName='Élodie Sample';d.skills=[authored('Room cleaning')];expect(parseDraft(serializeDraft(d))).toEqual({...d,introduction:undefined});
@@ -25,7 +25,7 @@ test('save, cancel replacement, clear and reopen with browser autosave',async({p
  await input.setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(raw)});await page.getByRole('button',{name:'Replace current work'}).click();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('Élodie Sample');await expect.poll(()=>page.evaluate(()=>localStorage.length)).toBeGreaterThan(0);
 });
 
-test('review has only Print and Download, with email only for download',async({page},info)=>{
+test('files download without email and print a clean PDF',async({page},info)=>{
  await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Élodie Sample');await page.getByRole('button',{name:'Education',exact:true}).click();await page.getByRole('button',{name:'Add education'}).click();await page.getByLabel('Education or credential',{exact:true}).fill('GED');await openFiles(page);
  await expect(page.getByRole('button',{name:'Prepare PDF'})).toHaveCount(0);await expect(page.getByRole('button',{name:'I have reviewed this résumé'})).toHaveCount(0);
  // Native PDF viewers vary (headless/mobile browsers may download instead).
@@ -36,22 +36,21 @@ test('review has only Print and Download, with email only for download',async({p
  const printBytes=await page.evaluate(async()=>{const response=await fetch(document.body.dataset.printPdf!);return {type:response.headers.get('content-type'),bytes:Array.from(new Uint8Array(await response.arrayBuffer()))};});
  expect(printBytes.type).toBe('application/pdf');const printed=await PDFDocument.load(new Uint8Array(printBytes.bytes));expect(printed.getPageCount()).toBe(1);expect(printed.getTitle()).toBe('Résumé');
  await expect(page.locator('body')).not.toHaveAttribute('data-webpage-printed','yes');await expect(page.locator('.file-actions dialog[open]')).toHaveCount(0);
- await page.getByRole('button',{name:'Download PDF'}).click();await expect(page.getByLabel('Email for this download')).toBeFocused({timeout:30000});await page.getByLabel('Email for this download').fill('sample@example.test');await page.getByRole('button',{name:'Cancel',exact:true}).click();await expect(page.getByRole('button',{name:'Download PDF'})).toBeFocused();
- await page.getByRole('button',{name:'Download PDF'}).click();await expect(page.getByLabel('Email for this download')).toHaveValue('');await page.getByLabel('Email for this download').fill('sample@example.test');const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download my PDF'}).click();const file=await event;await file.saveAs(info.outputPath('resume.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBe(1);
- expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:info.outputPath('simple-review.png'),fullPage:true});
- await page.getByRole('link',{name:'Your Résumé'}).click();await page.getByLabel('Name',{exact:true}).fill('Changed Sample');await page.getByRole('button',{name:'Review my résumé'}).click();if(await page.getByRole('dialog',{name:'Let’s make sure employers can reach you'}).isVisible())await page.getByRole('button',{name:'Continue to Review'}).click();await expect(page.locator('.review-paper')).toContainText('Changed Sample');
+ await expect(page).toHaveTitle('Download your résumé | Pondroot');const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF'}).click();const file=await event;await file.saveAs(info.outputPath('resume.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBe(1);
+ expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa','wcag22aa']).analyze()).violations).toEqual([]);expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.getByRole('link',{name:/Your draft/}).click();await page.getByLabel('Name',{exact:true}).fill('Changed Sample');await page.getByRole('button',{name:'Review my résumé'}).click();await expect(page.locator('.review-paper')).toContainText('Changed Sample');await page.goto('/resume/files');await expect(page).toHaveTitle('Download your résumé | Pondroot');await page.reload();await expect(page).toHaveTitle('Download your résumé | Pondroot');
 });
 
 test('long PDF and clean print keep all content',async({page},info)=>{
  const d=emptyDraft();d.contact.displayName='Élodie Sample';d.experiences=[{id:'job',included:true,isCurrent:false,title:'Housekeeping',startDate:{year:2020},sourceFactIds:[],bullets:Array.from({length:30},(_,i)=>authored(`Task ${i+1}: Cleaned rooms and changed linens. `.repeat(4)))}];
  await page.goto('/resume/edit');await page.getByText('Save or open a draft',{exact:true}).click();await page.getByLabel('Open an editable draft').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(serializeDraft(d))});await page.getByRole('button',{name:'Replace current work'}).click();await openFiles(page);
- await page.getByRole('button',{name:'Download PDF'}).click();await page.getByLabel('Email for this download').fill('sample@example.test');const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download my PDF'}).click();const file=await event;await file.saveAs(info.outputPath('long.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBeGreaterThan(1);
- await page.pdf({path:info.outputPath('print.pdf'),preferCSSPageSize:true});await page.getByRole('link',{name:'Your Résumé'}).click();await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await page.getByRole('button',{name:'Continue to Review'}).click();await expect(page.locator('.review-paper')).not.toContainText('Élodie Sample');
+ const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF'}).click();const file=await event;await file.saveAs(info.outputPath('long.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBeGreaterThan(1);
+ await page.pdf({path:info.outputPath('print.pdf'),preferCSSPageSize:true});await page.getByRole('link',{name:/Your draft/}).click();await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await expect(page.locator('.review-paper')).not.toContainText('Élodie Sample');
 });
 
 test('clearing during PDF preparation prevents a late download dialog',async({page})=>{
  await page.route('**/fonts/resume-regular.woff',async route=>{await new Promise(resolve=>setTimeout(resolve,800));await route.continue();});
- await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Sample');await openFiles(page);
+ await page.goto('/resume/edit');await page.getByLabel('Name',{exact:true}).fill('Synthetic Sample');await page.getByRole('button',{name:'Introduction',exact:true}).click();await page.getByLabel('Introduction',{exact:true}).fill('Synthetic cleaning experience.');await openFiles(page);
  const font=page.waitForRequest(r=>r.url().includes('/fonts/resume-regular.woff'));await page.getByRole('button',{name:'Download PDF'}).click();await font;
  await page.goto('/resume/edit');await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();
  await expect(page.getByRole('dialog')).not.toBeVisible();await expect(page.getByLabel('Name',{exact:true})).toHaveValue('');

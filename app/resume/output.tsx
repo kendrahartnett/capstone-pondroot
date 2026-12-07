@@ -1,12 +1,12 @@
 'use client';
 import {LoadingOverlay} from '../loading-overlay';
 import {useEffect,useRef,useState} from 'react';
-import Link from 'next/link';
 import {SaveToSpace} from './save-to-space';
 import {hasAi} from './ai-draft';
 import {useResume} from './provider';
 import {resumeBlocks,type ResumeBlock} from './export-model';
-import {DownloadDialog} from './download-dialog';
+import {download} from './files';
+import {FollowUp} from './download-dialog';
 import {AnimatedButton} from '../animated-cta';
 import {useLanguage,useText} from '../language';
 
@@ -15,18 +15,19 @@ export function ResumePaper({blocks}:{blocks:ResumeBlock[]}){return <div classNa
 export function FileActions(){
  const {draft,generation,isCurrent,reviewed}=useResume();const {es}=useLanguage();const t=useText();
  const [pdf,setPdf]=useState<{blob:Blob;revision:number;language:'en'|'es'}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
- const dialog=useRef<HTMLDialogElement>(null),trigger=useRef<HTMLButtonElement>(null),operation=useRef(0),printUrls=useRef<string[]>([]);
+ const operation=useRef(0),printUrls=useRef<string[]>([]);
  useEffect(()=>()=>{operation.current++;for(const url of printUrls.current)URL.revokeObjectURL(url);},[]);
  const ready=!hasAi(draft)||reviewed===draft.contentRevision;
  const language=es?'es':'en',blocks=resumeBlocks(draft,es),currentPdf=pdf?.revision===draft.contentRevision&&pdf.language===language?pdf:null;
  async function downloadPdf(){
   if(busy||!ready)return;
-  if(currentPdf){dialog.current?.showModal();return;}
+
   const token=++operation.current;setBusy(true);setMessage(t('Preparing your PDF…','Preparando tu PDF…'));
-  try{const {makePdf}=await import('./pdf');const blob=await makePdf(blocks);
+  try{const {makePdf}=await import('./pdf');const blob=currentPdf?.blob??await makePdf(blocks);
    if(token!==operation.current||!isCurrent(draft,generation))return;
-   setPdf({blob,revision:draft.contentRevision,language});setMessage('');
-   setTimeout(()=>{if(token===operation.current&&isCurrent(draft,generation))dialog.current?.showModal();},0);
+   setPdf({blob,revision:draft.contentRevision,language});
+   download(blob,'pondroot-resume.pdf');
+   setMessage(t('Download started. Look in Downloads or Files.','Descarga iniciada. Busca en Descargas o Archivos.'));
   }catch(error){if(token===operation.current&&isCurrent(draft,generation))setMessage(es?'No se pudo preparar el PDF. Tu trabajo sigue aquí.':error instanceof Error?error.message:'PDF could not be prepared. Your work is still here.');}
   finally{if(token===operation.current)setBusy(false);}
  }
@@ -49,13 +50,12 @@ export function FileActions(){
  }
  return <section id="resume-files" className="file-actions" aria-label={t('Résumé files','Archivos del currículum')}>
   <h2>{t('Your résumé files','Archivos de tu currículum')}</h2>
-  <p>{t('Check the résumé above. Print needs no email. Download asks for an email.','Revisa el currículum de arriba. Imprimir no requiere correo. Descargar pide un correo.')}</p>
-  <div className="file-buttons"><AnimatedButton ref={trigger} type="button" disabled={busy||!ready} onClick={downloadPdf}>{busy?t('Preparing PDF…','Preparando PDF…'):t('Download PDF','Descargar PDF')}</AnimatedButton><button className="file-print-secondary" type="button" disabled={busy||!ready} onClick={()=>void printPdf()}>{t('Print résumé','Imprimir currículum')}</button></div>
+  <p>{t('Download a PDF to attach to an application, or open a copy to print. Save to My Space keeps an editable copy in your account.','Descarga un PDF para adjuntar a una solicitud o abre una copia para imprimir. Guardar en Mi espacio conserva una copia editable en tu cuenta.')}</p>
+  <div className="file-buttons"><AnimatedButton type="button" disabled={busy||!ready} onClick={downloadPdf}>{busy?t('Preparing PDF…','Preparando PDF…'):t('Download PDF','Descargar PDF')}</AnimatedButton><button className="file-print-secondary" type="button" disabled={busy||!ready} onClick={()=>void printPdf()}>{t('Print résumé','Imprimir currículum')}</button></div>
   <SaveToSpace/>
   <LoadingOverlay active={busy} message={t('Preparing your résumé…','Preparando tu currículum…')}/><p role="status">{message}</p>
   <details><summary>{t('Where will my file go?','¿Dónde estará mi archivo?')}</summary><p>{t('Look in Downloads or Files on your device. Attach the PDF where the employer asks. Attaching a file does not submit your application.','Busca en Descargas o Archivos en tu dispositivo. Adjunta el PDF donde lo pida el empleador. Adjuntar un archivo no envía la solicitud.')}</p><p>{t('Open the clean PDF and use its print control. Your browser may open it in a new tab or download it.','Abre el PDF limpio y usa el control de impresión del visor. El navegador puede abrirlo en otra pestaña o descargarlo.')}</p></details>
-  <DownloadDialog dialog={dialog} trigger={trigger} blob={currentPdf?.blob??null} isCurrent={()=>ready&&!!currentPdf&&isCurrent(draft,generation)} onMessage={setMessage}/>
-  <details><summary>{t('What comes next?','¿Qué sigue?')}</summary><p><Link href="/learn">{t('Help with applying','Ayuda para solicitar empleo')}</Link> · <Link href="/#rooted-network">{t('Explore Rooted Network','Explorar Rooted Network')}</Link></p></details>
+  <FollowUp />
   <div className="print-only">{ready?<ResumePaper blocks={blocks}/>:<p>{t("Review your résumé before printing.","Revisa tu currículum antes de imprimir.")}</p>}</div>
  </section>;
 }

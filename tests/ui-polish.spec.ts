@@ -21,7 +21,7 @@ test('start page and separate support app placeholder stay clearly labeled',asyn
  await expect(page.getByText('Your experience is the first step')).toBeVisible();
  await expect(page.getByText('You already have skills.')).toBeVisible();
  await expect(page.locator('.skills-intro')).toHaveCSS('background-image',/rooted-network-mural\.png/);
- await expect(page.locator('.skills-intro p:not(.eyebrow)')).toHaveCount(2);
+ await expect(page.locator('.skills-intro')).toContainText('You decide what belongs in your résumé.');
  await expect(page.locator('.skills-intro').getByRole('link',{name:'Tell me about yourself'})).toBeVisible();
  await expect(page.locator('.skills-intro').getByRole('link',{name:'Write it myself'})).toBeVisible();
  await page.goto('/learn');
@@ -35,7 +35,7 @@ test('start page and separate support app placeholder stay clearly labeled',asyn
 });
 
 test('animated CTA keeps its label readable on hover and focus',async({page})=>{
- await page.goto('/');const action=page.getByRole('link',{name:'Find my strengths'});
+ await page.goto('/');const action=page.getByRole('link',{name:'Start your journey here'});
  await expect(action.locator('svg')).toHaveCount(2);
  await expect(action).toHaveCSS('border-radius','100px');
  await action.hover();await expect(action).toHaveCSS('color','rgb(0, 13, 8)');
