@@ -52,7 +52,7 @@ export function FileActions(){
  }
  return <section id="resume-files" className="file-actions" aria-label={t('Résumé files','Archivos del currículum')}>
   <h2>{t('Your résumé files','Archivos de tu currículum')}</h2>
-  <p>{t('Download a PDF to attach to an application, or open a copy to print. Save to My Space keeps an editable copy in your account.','Descarga un PDF para adjuntar a una solicitud o abre una copia para imprimir. Guardar en Mi espacio conserva una copia editable en tu cuenta.')}</p>
+  <p>{t('Download a PDF to attach to an application, or open a copy to print. Save to My Pondroot keeps an editable copy in your account.','Descarga un PDF para adjuntar a una solicitud o abre una copia para imprimir. Guardar en Mi Pondroot conserva una copia editable en tu cuenta.')}</p>
   <div className="file-buttons"><AnimatedButton type="button" disabled={busy||!ready} onClick={downloadPdf}>{busy?t('Preparing PDF…','Preparando PDF…'):t('Download PDF','Descargar PDF')}</AnimatedButton><button className="file-print-secondary" type="button" disabled={busy||!ready} onClick={()=>void printPdf()}>{t('Print résumé','Imprimir currículum')}</button></div>
   {!ready&&<p><Link href="/resume/preview">{t("Review your résumé to enable PDF and print","Revisa tu currículum para activar PDF e impresión")} →</Link></p>}
   <SaveToSpace/>

@@ -99,7 +99,7 @@ test('candidate chooses to save guest work; another account cannot read or alter
   await page.getByRole('button',{name:'Edit',exact:true}).click();
   await page.getByRole('button',{name:'Introduction',exact:true}).click();
   await expect(page.getByRole('textbox',{name:'Introduction',exact:true})).toHaveValue('I cleaned guest rooms and helped new teammates learn the routine.');
-  await page.getByRole('link',{name:'My Space'}).click();
+  await page.getByRole('link',{name:'My Pondroot'}).click();
   await page.getByRole('link',{name:'Manage account and privacy'}).click();
   await page.getByLabel('I understand this cannot be undone.').check();
   await page.getByLabel('Enter your password to delete').fill(password);
