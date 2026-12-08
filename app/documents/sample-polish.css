@@ -1,4 +1,21 @@
-.document-sample__mark{top:38%;padding:.2rem;background:#a16c4970;color:#172d27;font-size:.85rem;font-weight:700;letter-spacing:.16em}
-.document-sample--passport .document-sample__mark{background:#d9c89455;color:#fff5cf}
-.document-sample strong{position:relative;z-index:1;align-self:stretch;padding:.3rem .45rem;border-radius:5px;background:#f6f4e9ed;color:#10251e;font-size:1rem;font-weight:800;line-height:1.3}
-.document-sample--passport strong{background:#1c2738ee;color:#fff2ce}
+.document-example{margin:0;flex:1 1 175px;max-width:230px}
+.document-example .document-sample{width:100%;height:140px;min-height:0;padding:.8rem;border:1px solid #b2b8aa;border-radius:6px;background:repeating-linear-gradient(115deg,#e9ede4,#e9ede4 3px,#e4e9de 4px);box-shadow:0 3px 9px #00150f33}
+.document-sample__layout{display:flex;flex-direction:column;height:100%;gap:.65rem}
+.document-sample__heading{font-size:.65rem;font-weight:800;letter-spacing:.12em;border-bottom:1px solid #80958a;padding-bottom:.35rem}
+.document-sample__details{display:flex;gap:.65rem}
+.document-sample__portrait{width:38px;height:45px;background:linear-gradient(#aab8ad,#bfcac0);border:1px solid #879a8a}
+.document-sample__lines{flex:1;display:flex;flex-direction:column;gap:7px;padding-top:3px}
+.document-sample__lines i{height:3px;background:#81958a77;width:90%}
+.document-sample__lines i:nth-child(even){width:65%}
+.document-example .document-sample__mark{top:43%;background:transparent;color:#49645890;font-size:1.05rem;letter-spacing:.2em}
+.document-sample__footer{margin-top:auto;font-size:.55rem;letter-spacing:.04em}
+.document-example .document-sample--passport{background:linear-gradient(115deg,#202c40,#152033);color:#e5d5a6;border-color:#68707a}
+.document-sample--passport .document-sample__layout{align-items:center;text-align:center}
+.document-sample--passport .document-sample__heading{border:0}
+.document-sample__emblem{font-size:2rem;line-height:1}
+.document-example .document-sample--passport .document-sample__mark{color:#e5d5a680;background:transparent}
+.document-example .document-sample--social{background:repeating-linear-gradient(45deg,#dce7ec,#dce7ec 3px,#e4edf0 4px);color:#294962}
+.document-example figcaption{display:flex;flex-direction:column;gap:.3rem;padding:.65rem .1rem}
+.document-example figcaption strong{font-size:.9rem;line-height:1.4}
+.document-example figcaption span{font-size:.78rem;line-height:1.4;color:#c7d5ca}
+@media(max-width:440px){.document-example{max-width:none}.document-example .document-sample{max-width:230px}}
