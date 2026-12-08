@@ -20,8 +20,8 @@ export default function FilesPage() {
   return (
     <main id="main" tabIndex={-1} className="resume-page files-page">
       <JourneySteps current={3} />
-      <h1>{finished?t('Your résumé is ready','Tu currículum está listo'):t('Review before downloading or printing','Revisa antes de descargar o imprimir')}</h1>
-      {finished ? <FileActions /> : <p>{t('Review or edit your résumé to get it ready.','Revisa o edita tu currículum para prepararlo.')}</p>}
+      <h1>{t('Your résumé is ready','Tu currículum está listo')}</h1>
+      <FileActions />
       <section className="files-draft"><p>{t('Keep an editable file you can open again in Pondroot.','Guarda un archivo editable que puedas volver a abrir en Pondroot.')}</p><DraftFiles /></section>
       {finished&&<section className="resume-completion">
         <Link className="resume-opportunities-cta" href="/opportunities">{t('Explore Rooted Network','Explorar Rooted Network')} →</Link>

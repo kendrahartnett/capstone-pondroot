@@ -63,3 +63,21 @@
 
 .journey-steps{flex-wrap:wrap}.journey-steps a{width:auto;flex:0 1 auto;padding:.25rem .65rem;border-radius:.5rem}.journey-steps a[aria-current=step]{font-weight:800}.journey-steps a[aria-current=step] .journey-number::before{content:"✓ "}.journey-steps a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .resume-page .view-switch:has(+ .show-preview){display:flex}.resume-page .review-next button+button{background:transparent;color:var(--lime);border-color:currentColor}
+.discovery-page h1{font-size:clamp(1.8rem,3vw,2.35rem);margin-bottom:.5rem}
+.discovery-page>p:first-of-type{font-size:.95rem;line-height:1.5;max-width:72ch}
+.discovery-page .discovery-composer{background:#fffefa;color:#14261e;border:1px solid #b8c8bf;border-radius:20px;padding:1rem 1.2rem;box-shadow:0 3px 12px #00000014;margin:1rem 0}
+.discovery-page .discovery-composer textarea{color:#14261e;background:transparent;min-height:145px;font-size:1.05rem;width:100%;margin:0}
+.discovery-composer textarea::placeholder{color:#68796e}
+.discovery-page .discovery-composer-actions{display:flex;justify-content:flex-end;align-items:flex-start;gap:.65rem;margin:0}
+.discovery-composer-actions .voice-input-compact{display:flex;flex-direction:column;align-items:flex-end;max-width:calc(100% - 56px)}
+.discovery-page .discovery-composer .voice-record-button{display:inline-flex;align-items:center;gap:.4rem;min-height:44px;min-width:44px;padding:.6rem;border:1px solid #bac8bf;border-radius:24px;background:#f1f4ee;color:#29493b}
+.discovery-composer .voice-status{color:#52675b;font-size:.75rem;max-width:52ch;line-height:1.4;margin:.4rem 0 0}
+.discovery-page .discovery-send{display:grid;place-items:center;min-height:44px;width:44px;padding:0;border:0;border-radius:50%;background:var(--lime);color:#14261e}
+.discovery-page .discovery-send:disabled{background:#d6dfd4;color:#67796b;opacity:1}
+.discovery-page .discovery-selection-help{font-size:.8rem;line-height:1.5;color:#c5d4c6;max-width:none}
+.discovery-results .skill-groups .power-skills-panel{border-top:3px solid #e4bf64;background:#163c32}
+.power-star{color:#e4bf64}
+.discovery-results .skill-groups h3{font-size:1.2rem;line-height:1.4}
+.discovery-results .skill-groups li{padding:.85rem 0}
+.discovery-results .skill-groups label strong{font-size:1.05rem;line-height:1.4}
+.discovery-results .skill-groups li>span{font-size:.92rem;line-height:1.55;margin-top:.35rem}

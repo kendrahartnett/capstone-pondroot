@@ -41,11 +41,11 @@ test('files download without email and print a clean PDF',async({page},info)=>{
  await page.getByRole('link',{name:/Your draft/}).click();await page.getByLabel('Name',{exact:true}).fill('Changed Sample');await page.getByRole('button',{name:'Review my résumé'}).click();await expect(page.locator('.review-paper')).toContainText('Changed Sample');await page.goto('/resume/files');await expect(page).toHaveTitle('Download your résumé | Pondroot');await page.reload();await expect(page).toHaveTitle('Download your résumé | Pondroot');
 });
 
-test('long PDF and clean print keep all content',async({page},info)=>{
+test('overlong PDF is rejected without losing the draft',async({page})=>{
  const d=emptyDraft();d.contact.displayName='Élodie Sample';d.experiences=[{id:'job',included:true,isCurrent:false,title:'Housekeeping',startDate:{year:2020},sourceFactIds:[],bullets:Array.from({length:30},(_,i)=>authored(`Task ${i+1}: Cleaned rooms and changed linens. `.repeat(4)))}];
  await page.goto('/resume/edit');await page.getByText('Save or open a draft',{exact:true}).click();await page.getByLabel('Open an editable draft').setInputFiles({name:'draft.json',mimeType:'application/json',buffer:Buffer.from(serializeDraft(d))});await page.getByRole('button',{name:'Replace current work'}).click();await openFiles(page);
- const event=page.waitForEvent('download');await page.getByRole('button',{name:'Download PDF'}).click();const file=await event;await file.saveAs(info.outputPath('long.pdf'));expect((await PDFDocument.load(await readFile((await file.path())!))).getPageCount()).toBeGreaterThan(1);
- await page.pdf({path:info.outputPath('print.pdf'),preferCSSPageSize:true});await page.getByRole('link',{name:/Your draft/}).click();await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await expect(page.locator('.review-paper')).not.toContainText('Élodie Sample');
+ await page.getByRole('button',{name:'Download PDF'}).click();await expect(page.getByText('Your résumé is longer than two pages.',{exact:false})).toBeVisible();
+ await page.getByRole('link',{name:/Your draft/}).click();await page.getByText('Save or open a draft',{exact:true}).click();await page.getByRole('button',{name:'Clear this session'}).click();await page.getByRole('button',{name:'Clear my work'}).click();await page.getByRole('button',{name:'Review my résumé'}).click();await expect(page.locator('.review-paper')).not.toContainText('Élodie Sample');
 });
 
 test('clearing during PDF preparation prevents a late download dialog',async({page})=>{

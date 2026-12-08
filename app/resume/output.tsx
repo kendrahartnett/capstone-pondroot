@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import {LoadingOverlay} from '../loading-overlay';
 import {useEffect,useRef,useState} from 'react';
 import {SaveToSpace} from './save-to-space';
@@ -17,7 +18,8 @@ export function FileActions(){
  const [pdf,setPdf]=useState<{blob:Blob;revision:number;language:'en'|'es'}|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState('');
  const operation=useRef(0),printUrls=useRef<string[]>([]);
  useEffect(()=>()=>{operation.current++;for(const url of printUrls.current)URL.revokeObjectURL(url);},[]);
- const ready=!hasAi(draft)||reviewed===draft.contentRevision;
+ const hasContent=resumeBlocks(draft,es).some(block=>block.kind!=='heading'&&block.edit!=='Contact');
+ const ready=hasContent&&(!hasAi(draft)||reviewed===draft.contentRevision);
  const language=es?'es':'en',blocks=resumeBlocks(draft,es),currentPdf=pdf?.revision===draft.contentRevision&&pdf.language===language?pdf:null;
  async function downloadPdf(){
   if(busy||!ready)return;
@@ -52,6 +54,7 @@ export function FileActions(){
   <h2>{t('Your résumé files','Archivos de tu currículum')}</h2>
   <p>{t('Download a PDF to attach to an application, or open a copy to print. Save to My Space keeps an editable copy in your account.','Descarga un PDF para adjuntar a una solicitud o abre una copia para imprimir. Guardar en Mi espacio conserva una copia editable en tu cuenta.')}</p>
   <div className="file-buttons"><AnimatedButton type="button" disabled={busy||!ready} onClick={downloadPdf}>{busy?t('Preparing PDF…','Preparando PDF…'):t('Download PDF','Descargar PDF')}</AnimatedButton><button className="file-print-secondary" type="button" disabled={busy||!ready} onClick={()=>void printPdf()}>{t('Print résumé','Imprimir currículum')}</button></div>
+  {!ready&&<p><Link href="/resume/preview">{t("Review your résumé to enable PDF and print","Revisa tu currículum para activar PDF e impresión")} →</Link></p>}
   <SaveToSpace/>
   <LoadingOverlay active={busy} message={t('Preparing your résumé…','Preparando tu currículum…')}/><p role="status">{message}</p>
   <details><summary>{t('Where will my file go?','¿Dónde estará mi archivo?')}</summary><p>{t('Look in Downloads or Files on your device. Attach the PDF where the employer asks. Attaching a file does not submit your application.','Busca en Descargas o Archivos en tu dispositivo. Adjunta el PDF donde lo pida el empleador. Adjuntar un archivo no envía la solicitud.')}</p><p>{t('Open the clean PDF and use its print control. Your browser may open it in a new tab or download it.','Abre el PDF limpio y usa el control de impresión del visor. El navegador puede abrirlo en otra pestaña o descargarlo.')}</p></details>
