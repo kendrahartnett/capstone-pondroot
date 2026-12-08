@@ -232,3 +232,7 @@ Owner approved continued implementation after the first walkthrough. Private Pos
 
 ### December 7 — RN7.5 security hardening, local review
 Main synced clean to f334c2f. Connection-pool ordering, bounded transaction waits, reserved privacy rate allowance, owner-wide stop, narrow INSERT grants and terminal queue enforcement implemented. Focused SQL/service, local persistence and mocked pool/route checks passed. Production migration/configuration, real multi-session database race checks, verified partner pilot and human acceptance remain pending. RN7 release is not complete; delivery stays disabled. Owner preview before commit. See RN7_RELEASE.md.
+
+### Interview practice coach — December 7, 2026
+
+Owner-approved expansion adds five fixed interview questions at /learn/interview/practice, readiness confirmation, pause/skip/restart, bilingual feedback, and existing voice input. Answers stay in page memory; only the current answer and question index go to Claude. The chosen name stays in the interface. Uses existing AI enablement, restricted budget reservation functions and client limits. Provider failures retain the answer and allow retry or skip. Feedback requires a supporting quote from the answer. Mocked five-question journeys passed at desktop, mobile and narrow widths. Live provider quality and microphone acceptance remain owner review; no paid evaluation was run.
