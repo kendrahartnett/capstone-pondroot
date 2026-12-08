@@ -3,3 +3,8 @@
 .save-space-dialog label{font-size:.9rem;line-height:1.5}.save-space-dialog input:not([type=checkbox]){display:block;width:100%;min-height:44px;padding:.6rem;margin-top:.4rem;color:#f5f6ea;background:#09251c;border:1px solid #8aa078;border-radius:7px;font:inherit}.save-space-dialog button{min-height:44px;padding:.5rem .8rem;border:1px solid #a5c17c;border-radius:8px;background:#c5e88a;color:#09221a;font:600 .85rem Manrope,sans-serif;cursor:pointer}.save-space-dialog button:disabled{opacity:.5}.save-space-dialog a:focus-visible,.save-space-dialog button:focus-visible{outline:3px solid #ccef91;outline-offset:3px}.save-space-dialog p{font-size:.9rem;line-height:1.6}
 
 .save-to-space>.save-status{margin-left:.6rem}.save-space-dialog .save-status{margin:.4rem 0}
+.save-space-dialog{position:fixed;padding-top:2rem}
+.save-space-dialog .save-space-close{position:absolute;right:.35rem;top:.35rem;display:grid;place-items:center;width:44px;height:44px;padding:0;background:transparent;color:var(--ivory);border:0;border-radius:50%;font-size:1.5rem}
+.save-space-dialog .save-space-close:hover{background:#ffffff15}
+.save-space-feedback:empty{display:none}
+.save-space-feedback{font-size:.9rem;line-height:1.5;margin:.5rem 0}

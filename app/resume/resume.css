@@ -81,3 +81,26 @@
 .discovery-results .skill-groups li{padding:.85rem 0}
 .discovery-results .skill-groups label strong{font-size:1.05rem;line-height:1.4}
 .discovery-results .skill-groups li>span{font-size:.92rem;line-height:1.55;margin-top:.35rem}
+.discovery-page>p:first-of-type{max-width:none}
+@media(min-width:1200px){.discovery-page>p:first-of-type{font-size:.9rem;white-space:nowrap}}
+.power-skills-dialog{width:min(92vw,420px);max-height:85vh;overflow:auto;padding:1.5rem;border:1px solid #e4bf64;border-radius:16px;background:#123c2d;color:var(--ivory);text-align:center}
+.power-skills-dialog::backdrop{background:#00130fcc;backdrop-filter:blur(4px)}
+.power-skills-dialog h2{font-size:1.5rem;margin:0 0 .75rem}
+.power-skills-dialog p{font-size:1rem;line-height:1.6}
+.power-skills-dialog button{min-height:44px;padding:.5rem 1rem;border:0;border-radius:24px;background:var(--lime);color:var(--pond);font:inherit;font-weight:700;cursor:pointer}
+.power-skills-dialog button:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+.skills-intro .skills-intro-close{font-weight:700}
+.skills-intro .skills-intro-prompt{font-size:.95rem}
+.discovery-result-actions{flex-direction:column;align-items:flex-start;gap:.25rem}
+.discovery-page .discovery-result-actions .discovery-continue{min-height:56px;min-width:210px;padding:.85rem 2rem;font-size:1.12rem;font-weight:700}
+.discovery-result-actions>a{font-size:.8rem;line-height:1.4;min-height:44px;display:inline-flex;align-items:center;padding:.2rem 0}
+.voice-enabled-field{position:relative}
+.voice-enabled-field>label>input,.voice-enabled-field>label>textarea{padding-right:4rem}
+.voice-enabled-field>label>textarea{padding-bottom:3.5rem}
+.voice-enabled-field .section-voice-controls{position:absolute;right:.4rem;top:2rem;margin:0}
+.voice-enabled-field:has(textarea) .section-voice-controls{top:auto;bottom:.4rem}
+.voice-enabled-field .voice-input-compact{justify-content:flex-end}
+.voice-enabled-field .voice-status:empty{display:none}
+.voice-enabled-field .voice-status:not(:empty){position:absolute;right:0;top:100%;z-index:3;width:min(65vw,300px);padding:.5rem;background:var(--emerald);border:1px solid #688575;border-radius:8px}
+.editor-pane .rewrite-help .tool-panel{padding:0}
+.rewrite-help .section-ai-send{margin:.65rem 0}
