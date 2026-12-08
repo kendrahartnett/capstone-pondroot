@@ -26,11 +26,11 @@ export function CandidateOpportunityActions({item,introductionsEnabled=false}:{i
   <button type="button" disabled={busy} onClick={save}>{busy?t('Saving…','Guardando…'):saved?t('Interested ✓','Me interesa ✓'):t('Interested','Me interesa')}</button>
   {introductionsEnabled&&!item.demo&&<p><Link href={`/my-space/introductions?opportunity=${item.id}`}>{t('Review a private introduction','Revisar una presentación privada')} →</Link></p>}
   {safeApply&&<a className="opportunity-apply" href={safeApply} target="_blank" rel="noopener noreferrer">{t('Apply now','Solicitar ahora')} ↗</a>}
-  {message&&<p role="status">{message} {saved&&!item.demo&&<Link href="/my-space">{t('View in My Space','Ver en Mi espacio')} →</Link>}</p>}
+  {message&&<p role="status">{message} {saved&&!item.demo&&<Link href="/my-space">{t('View in My Pondroot','Ver en Mi Pondroot')} →</Link>}</p>}
   <dialog ref={dialog} className="opportunity-save-dialog" aria-labelledby={`save-title-${item.id}`}>
    <button type="button" className="save-dialog-close" aria-label={t('Close','Cerrar')} onClick={()=>dialog.current?.close()}>×</button>
    <h2 id={`save-title-${item.id}`}>{t('Keep this opportunity','Guarda esta oportunidad')}</h2>
-   <p>{t('Create an account to save openings in My Space. Already have one? Sign in.','Crea una cuenta para guardar puestos en Mi espacio. ¿Ya tienes una? Inicia sesión.')}</p>
+   <p>{t('Create an account to save openings in My Pondroot. Already have one? Sign in.','Crea una cuenta para guardar puestos en Mi Pondroot. ¿Ya tienes una? Inicia sesión.')}</p>
    <Link className="save-account-link" href="/account?create=1">{t('Create account to save','Crear cuenta para guardar')}</Link>
    <Link href="/account">{t('Sign in','Iniciar sesión')}</Link>
    {safeApply?<a href={safeApply} target="_blank" rel="noopener noreferrer">{t('Apply without an account','Solicitar sin una cuenta')} ↗</a>:<p>{item.demo?t('Sample opportunity. Applications are not open.','Oportunidad de ejemplo. No se aceptan solicitudes.'):t('No direct application link yet. View the opening for instructions.','Aún no hay un enlace directo. Consulta las instrucciones del puesto.')}</p>}
