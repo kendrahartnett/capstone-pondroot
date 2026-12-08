@@ -6,3 +6,6 @@
 .interview-practice-together{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:.75rem;padding:.75rem 1.4rem;border:1px solid var(--lime);border-radius:30px;background:var(--lime);color:var(--pond);font:inherit;font-weight:700;cursor:pointer}
 .interview-practice-together:hover{background:#d4ef9b}
 .interview-practice-together:focus-visible{outline:3px solid var(--ivory);outline-offset:4px}
+.interview-answer-card input,.interview-answer-card textarea{display:block;margin:.5rem auto;padding:.75rem;background:#061c19;color:var(--ivory);border:1px solid #78919e;border-radius:8px;font:inherit;max-width:100%;min-height:44px}
+.interview-answer-card button{min-height:44px;margin:.5rem;padding:.6rem 1rem;font:inherit;border-radius:8px;cursor:pointer}
+.interview-answer-card button:focus-visible,.interview-answer-card input:focus-visible,.interview-answer-card textarea:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
