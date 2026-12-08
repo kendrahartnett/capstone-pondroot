@@ -1,3 +1,4 @@
+import { readBodyWithLimit } from '../../../../lib/http-body';
 import { z } from 'zod';
 import { candidateSession } from '../../../../lib/candidate-session';
 import { candidatePool } from '../../../../lib/candidate-db';
@@ -93,7 +94,9 @@ export async function POST(request: Request) {
   if (!userId) return reply(401, { error: 'Sign in with a verified account.' });
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return reply(415, { error: 'Use JSON.' });
-  const raw = await request.text();
+  const body = await readBodyWithLimit(request, 1050000);
+  if (!body.ok) return reply(413, { error: 'Request too large.' });
+  const raw = new TextDecoder().decode(body.bytes);
   if (raw.length > 1050000) return reply(413, { error: 'Saved work is too large.' });
   let parsed;
   try {
