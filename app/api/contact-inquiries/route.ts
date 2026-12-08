@@ -1,3 +1,4 @@
+import { readBodyWithLimit } from '../../../lib/http-body';
 import 'server-only';
 import { neon } from '@neondatabase/serverless';
 import { z } from 'zod';
@@ -32,7 +33,9 @@ export async function POST(request: Request) {
     return reply(403, { error: 'Request not allowed.' });
   if (!request.headers.get('content-type')?.startsWith('application/json'))
     return reply(415, { error: 'Use JSON.' });
-  const raw = await request.text();
+  const body = await readBodyWithLimit(request, 16384);
+  if (!body.ok) return reply(413, { error: 'Request too large.' });
+  const raw = new TextDecoder().decode(body.bytes);
   if (raw.length > 4096) return reply(413, { error: 'Request too large.' });
   let parsed;
   try {
