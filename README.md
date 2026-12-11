@@ -42,6 +42,12 @@ People returning to work may have useful experience that a conventional résumé
 
 The intended connection is between a person seeking work and a real employer willing to consider their skills. Job seekers choose what they share. Employers should see a clearer, permission-based account of confirmed skills. Pondroot will not present employers, partnerships, or openings as available before they are verified.
 
+## Demo slides
+
+![Rebuilding your life after incarceration: from paper applications to online hiring, including finding real openings, uploading documents, and navigating automated screening.](docs/images/demo/job-search-pathway.png)
+
+![Meet Shanelle: she needs work after coming home and wants help describing her kitchen experience on a résumé. A 2018 Prison Policy Initiative report found that more than one in four formerly incarcerated people were unemployed.](docs/images/demo/meet-shanelle.png)
+
 ## Features and technology
 
 | Experience available today | How it works |
