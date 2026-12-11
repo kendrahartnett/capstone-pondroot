@@ -11,6 +11,12 @@ import {useState} from 'react';
 import {candidateAuthClient} from '../lib/candidate-auth-client';
 import {useResume} from './resume/provider';
 export function SiteChrome({children}:{children:React.ReactNode}){
+ const path=usePathname();
+ if(path==='/shanelle-story'||path==='/shanelle-story2') return <>{children}</>;
+ return <StandardChrome>{children}</StandardChrome>;
+}
+
+function StandardChrome({children}:{children:React.ReactNode}){
  const {es}=useLanguage();const t=useText();const path=usePathname();
  const router=useRouter(),{clear}=useResume();
  const {data:session,isPending}=candidateAuthClient.useSession();
