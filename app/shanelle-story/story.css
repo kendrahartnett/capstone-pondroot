@@ -1,0 +1,46 @@
+.shanelle-story {
+  position: relative;
+  min-height: 100svh;
+  height: 100svh;
+  background: #05252a;
+}
+
+.story-slide-image {
+  position: absolute;
+  inset: 0;
+}
+
+.story-slide-image img {
+  object-fit: contain;
+}
+
+.story-opening .story-actions {
+  right: max(.4rem, env(safe-area-inset-right));
+  bottom: max(.4rem, env(safe-area-inset-bottom));
+}
+
+.story-actions {
+  position: absolute;
+  bottom: max(.65rem, env(safe-area-inset-bottom));
+  right: max(1rem, env(safe-area-inset-right));
+}
+
+.shanelle-story .button {
+  margin: 0;
+  min-height: 44px;
+  padding: .45rem 1rem;
+}
+
+.shanelle-story .button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 3px;
+}
+
+.story-transcript {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
