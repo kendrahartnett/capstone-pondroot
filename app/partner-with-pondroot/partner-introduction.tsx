@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useText } from '../language';
 
 export function PartnerIntroduction() {
@@ -11,6 +12,9 @@ export function PartnerIntroduction() {
         <p>{t('Join a growing initiative dedicated to opening doors for people rebuilding their lives. Together, we can create meaningful paths to work and stronger communities.','Únete a una iniciativa que abre puertas a personas que están reconstruyendo sus vidas. Juntos podemos crear caminos hacia el empleo y comunidades más fuertes.')}</p>
         <a className="partner-hero-cta" href="#partner-form-title">{t('Become a Rooted Partner','Conviértete en socio de Rooted Network')} <span aria-hidden="true">↓</span></a>
       </div>
+      <Link className="partner-hero-about" href="/about">
+        {t('About','Acerca de')} <span aria-hidden="true">→</span>
+      </Link>
     </section>
     <section className="partner-benefits partner-content" aria-labelledby="partner-benefits-title">
       <p className="eyebrow">{t('BUILD WITH US','CONSTRUYAMOS JUNTOS')}</p>
