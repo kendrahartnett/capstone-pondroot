@@ -14,15 +14,16 @@
   object-fit: contain;
 }
 
-.story-opening .story-actions {
-  right: max(.4rem, env(safe-area-inset-right));
-  bottom: max(.4rem, env(safe-area-inset-bottom));
-}
-
 .story-actions {
   position: absolute;
-  bottom: max(.65rem, env(safe-area-inset-bottom));
-  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(.4rem, env(safe-area-inset-bottom));
+  right: max(.4rem, env(safe-area-inset-right));
+}
+
+@media (max-height: 360px) {
+  .story-followup .story-slide-image {
+    bottom: 24px;
+  }
 }
 
 .shanelle-story .button {
