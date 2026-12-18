@@ -2,7 +2,7 @@
 
 # Pondroot
 
-**A trusted bridge between overlooked talent and real employment opportunities.** [Open the live application](https://capstone-pondroot.vercel.app/).
+**A trusted bridge between overlooked talent and real employment opportunities.** [Open the live application](https://pondroot.com/).
 
 ## What it does
 
@@ -17,7 +17,7 @@
 
 ## Try it
 
-[Open Pondroot](https://capstone-pondroot.vercel.app/) and start with your strengths or write your résumé directly.
+[Open Pondroot](https://pondroot.com/) and start with your strengths or write your résumé directly.
 
 ## Run it locally
 
@@ -30,7 +30,7 @@ npm test
 npm run build
 ```
 
-[![Pondroot homepage](docs/images/home.png)](https://capstone-pondroot.vercel.app/)
+[![Pondroot homepage](docs/images/home.png)](https://pondroot.com/)
 
 The image was captured from the local development homepage with `node scripts/capture-home.mjs` at desktop width.
 
@@ -71,4 +71,4 @@ Pondroot was founded, authored, and created by its product owner as a capstone p
 
 For detailed phase status, privacy and security architecture, known limits, and project documents, see the [roadmap and project details](docs/ROADMAP.md).
 
-My Space dashboard enhancements and manual application tracking are live through PR #46. The owner confirmed that saved résumés load and tracked applications persist after refreshing. [Employment profile and consent preparation](docs/RN7.md) is in local review; employer sharing and introductions are not active.
+My Pondroot dashboard enhancements and manual application tracking are live through PR #46. The owner confirmed that saved résumés load and tracked applications persist after refreshing. [Employment profile and consent preparation](docs/RN7.md) is in local review; employer sharing and introductions are not active.
