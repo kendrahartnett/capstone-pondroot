@@ -34,6 +34,7 @@ test('owned admin identity requires a separate secret and stays closed in produc
 });
 
 test('the public cannot register through the private admin auth endpoint', async ({ request }) => {
+  test.skip(adminAuthProvider(process.env) !== 'owned' || !adminAuthConfigured(process.env), 'Owned administrator authentication is not configured in this environment');
   const response = await request.post('/api/admin-auth/sign-up/email', {
     data: { email: 'visitor@example.invalid', password: 'synthetic-only-password-123', name: 'Visitor' },
   });
@@ -49,7 +50,7 @@ test('signed-out requests cannot mutate private inquiries', async ({ request }) 
 });
 
 test('local administrator enrolls in MFA but cannot enter without explicit network membership', async ({ page }) => {
-  test.skip(!process.env.ADMIN_TEST_EMAIL || !process.env.ADMIN_TEST_PASSWORD, 'Synthetic local credential is not configured');
+  test.skip(adminAuthProvider(process.env) !== 'owned' || !process.env.ADMIN_TEST_EMAIL || !process.env.ADMIN_TEST_PASSWORD, 'Synthetic owned-auth credential is not configured');
   await page.goto('/admin/login');
   await page.getByLabel('Email').fill(process.env.ADMIN_TEST_EMAIL!);
   await page.getByLabel('Password').fill(process.env.ADMIN_TEST_PASSWORD!);
