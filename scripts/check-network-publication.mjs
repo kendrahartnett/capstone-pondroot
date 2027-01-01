@@ -11,8 +11,8 @@ globalThis.__publicationCheck=state;
 let checks=0;
 try{
  await build({entryPoints:['app/api/admin/publication/route.ts'],outfile:join(directory,'route.mjs'),bundle:true,platform:'node',format:'esm',plugins:[{name:'mock',setup(b){
-  b.onResolve({filter:/^(server-only|@clerk\/nextjs\/server)$|admin\/(access|data)$/},a=>({path:a.path,namespace:'mock'}));
-  b.onLoad({filter:/.*/,namespace:'mock'},a=>({contents:a.path==='server-only'?'':a.path.includes('@clerk')?'export async function auth(){return {userId:globalThis.__publicationCheck.subject}}':a.path.endsWith('/access')?'export async function adminAccess(){return globalThis.__publicationCheck.access}':'export async function networkQuery(sql,values){const s=globalThis.__publicationCheck;s.calls.push({sql,values});if(s.fail)throw new Error("private diagnostic");return [];}'}));
+  b.onResolve({filter:/^server-only$|admin\/(access|data)$/},a=>({path:a.path,namespace:'mock'}));
+  b.onLoad({filter:/.*/,namespace:'mock'},a=>({contents:a.path==='server-only'?'':a.path.endsWith('/access')?'export async function adminAccess(){return globalThis.__publicationCheck.access};export async function adminSubject(){return globalThis.__publicationCheck.subject}':'export async function networkQuery(sql,values){const s=globalThis.__publicationCheck;s.calls.push({sql,values});if(s.fail)throw new Error("private diagnostic");return [];}'}));
  }}]});
  const {POST}=await import(pathToFileURL(join(directory,'route.mjs')));
  const payload={opportunityId:'00000000-0000-4000-8000-000000000001',decision:'published',applicationUrl:'https://example.invalid/apply',confirmed:true,reason:'Synthetic review complete'};

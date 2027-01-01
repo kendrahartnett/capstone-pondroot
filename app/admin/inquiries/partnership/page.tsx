@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { auth } from '@clerk/nextjs/server';
-import { adminAccess } from '../../access';
+import { adminAccess, adminSubject } from '../../access';
 import { inquiries } from '../../data';
 import { InquiryDecision } from './inquiry-decision';
 import {AdminActionForm} from '../../action-form';
@@ -8,7 +7,7 @@ import {AdminActionForm} from '../../action-form';
 export const dynamic='force-dynamic';
 export default async function PartnershipInquiriesPage(){
   if(await adminAccess()!=='ready')return <main id="main" className="admin-shell"><h1>Administrator access required</h1><Link href="/admin/login">Go to sign in</Link></main>;
-  const subject=(await auth()).userId;
+  const subject=(await adminSubject());
   if(!subject)return null;
   let rows;
   try{rows=await inquiries(subject);}catch{return <main id="main" className="admin-shell"><h1>Partnership inquiries</h1><p role="alert">Private inquiries are temporarily unavailable.</p></main>;}
