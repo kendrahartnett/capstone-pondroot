@@ -1,7 +1,6 @@
 import 'server-only';
-import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
-import { adminAccess } from '../../../admin/access';
+import { adminAccess, adminSubject } from '../../../admin/access';
 import { networkQuery } from '../../../admin/data';
 
 export const runtime='nodejs';
@@ -11,6 +10,6 @@ export async function POST(request:Request){
   if(await adminAccess()!=='ready')return response(403);
   if(request.headers.get('origin')!==new URL(request.url).origin)return response(403);
   if(!request.headers.get('content-type')?.startsWith('application/json'))return response(415);
-  const subject=(await auth()).userId;if(!subject)return response(403);
+  const subject=(await adminSubject());if(!subject)return response(403);
   try{const raw=await request.text();if(raw.length>1024)return response(413);const parsed=input.safeParse(JSON.parse(raw));if(!parsed.success)return response(400);await networkQuery('select pondroot_network.update_partnership_inquiry($1,$2,$3,$4)',[subject,parsed.data.id,parsed.data.status,parsed.data.reason]);return response(204);}catch{return response(503);}
 }

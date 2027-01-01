@@ -1,7 +1,6 @@
 import Link from 'next/link';
-import { auth } from '@clerk/nextjs/server';
 import { notFound } from 'next/navigation';
-import { adminAccess } from '../../access';
+import { adminAccess, adminSubject } from '../../access';
 import { organization, representatives, verificationEvidence, verificationReviews } from '../../data';
 import { OrganizationActions } from '../organization-actions';
 
@@ -12,7 +11,7 @@ const idPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 
 export default async function OrganizationRecord({ params }: { params: Promise<{ id: string }> }) {
   if (await adminAccess() !== 'ready') return <main id="main" className="admin-shell"><h1>Administrator access required</h1><Link href="/admin/login">Go to sign in</Link></main>;
-  const subject = (await auth()).userId;
+  const subject = (await adminSubject());
   const { id } = await params;
   if (!subject || !idPattern.test(id)) notFound();
   let record;

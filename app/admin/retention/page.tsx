@@ -1,13 +1,12 @@
 import Link from 'next/link';
-import { auth } from '@clerk/nextjs/server';
-import { adminAccess } from '../access';
+import { adminAccess, adminSubject } from '../access';
 import { retentionStatus } from '../data';
 
 export const dynamic = 'force-dynamic';
 
 export default async function RetentionPage() {
   if (await adminAccess() !== 'ready') return <main id="main" className="admin-shell"><h1>Administrator access required</h1><Link href="/admin/login">Go to sign in</Link></main>;
-  const subject = (await auth()).userId;
+  const subject = (await adminSubject());
   if (!subject) return null;
   let status;
   try { status = await retentionStatus(subject); }

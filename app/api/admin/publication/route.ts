@@ -1,6 +1,5 @@
 import 'server-only';
-import {auth} from '@clerk/nextjs/server';
-import {adminAccess} from '../../../admin/access';
+import {adminAccess,adminSubject} from '../../../admin/access';
 import {networkQuery} from '../../../admin/data';
 import {publicationDecision} from '../../../../lib/network-publication';
 
@@ -11,7 +10,7 @@ export async function POST(request:Request){
  if(await adminAccess()!=='ready')return reply(403,{error:'Not authorized.'});
  if(request.headers.get('origin')!==new URL(request.url).origin)return reply(403,{error:'Not authorized.'});
  if(!request.headers.get('content-type')?.startsWith('application/json'))return reply(415,{error:'Use JSON.'});
- const subject=(await auth()).userId;if(!subject)return reply(403,{error:'Not authorized.'});
+ const subject=(await adminSubject());if(!subject)return reply(403,{error:'Not authorized.'});
  try{
   const reader=request.body?.getReader();if(!reader)return reply(400,{error:'Check the fields.'});
   const chunks:Uint8Array[]=[];let size=0;

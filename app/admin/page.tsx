@@ -1,6 +1,5 @@
 import Link from 'next/link';
-import { auth } from '@clerk/nextjs/server';
-import { adminAccess } from './access';
+import { adminAccess, adminSubject } from './access';
 import { overview } from './data';
 
 export const dynamic = 'force-dynamic';
@@ -8,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export default async function AdminPage() {
   const access = await adminAccess();
   if (access !== 'ready') return <main id="main" className="admin-shell"><p className="admin-eyebrow">Private workspace</p><h1>Administrator access</h1><p className="admin-notice" role="status">{access === 'sign-in' ? 'Please sign in with your administrator account.' : access === 'mfa' ? 'Finish your second verification step to continue.' : access === 'not-authorized' ? 'This account does not have Pondroot administrator access.' : 'Administrator access is not configured in this environment.'}</p><Link href="/admin/login">Go to sign in</Link></main>;
-  const subject=(await auth()).userId;
+  const subject=(await adminSubject());
   if (!subject) return null;
   let counts;
   try { counts=await overview(subject); } catch { return <main id="main" className="admin-shell"><h1>Your private workspace</h1><p role="alert">Private records are temporarily unavailable. Try again later.</p></main>; }
