@@ -13,6 +13,9 @@
     "test": "playwright test",
     "setup:candidate-auth": "node scripts/setup-candidate-auth.mjs",
     "setup:admin-auth": "node scripts/setup-owned-admin-auth.mjs",
+    "provision:admin-auth:dev": "node scripts/provision-owned-admin-auth.mjs --apply-development",
+    "prepare:admin-auth:dev": "node scripts/provision-owned-admin-auth.mjs --prepare-development",
+    "bootstrap:admin-auth:dev": "node scripts/bootstrap-owned-admin-dev.mjs --create-identity",
     "bundle:network-cleanup": "node scripts/bundle-network-cleanup.mjs"
   },
   "dependencies": {

@@ -1,5 +1,9 @@
 # Pondroot phases and checkpoints
 
+## Current RN5 admin-auth checkpoint
+
+PR #72 merged Pondroot-owned Better Auth login and mandatory MFA gating into `main`; Clerk remains the deployed default. On `codex/owned-admin-storage`, development-only schema migration and identity bootstrap commands are prepared for the isolated RN5 Neon project. No Neon migration, identity, membership, Vercel setting, or production release has been changed in this checkpoint. Production activation still requires the separate checks in [ADMIN_OWNED_AUTH.md](ADMIN_OWNED_AUTH.md).
+
 ## December 4, 2026 — PR #46 accepted; RN7.1 local implementation
 
 PR #46 is merged as `c876141`. The additive application-tracking migration was applied after verifying `pondroot-candidate-accounts` / `main` / `pondroot` and validating on a schema-only branch. Runtime grants and rollback-only synthetic storage checks passed; all eight existing accounts and four saved résumés remained unchanged. The owner confirmed that My Space/saved résumés load and a production application remains saved after refreshing.
